@@ -12,12 +12,6 @@ homeMenu.addEventListener('close', () => {
 homeMenu.addEventListener('click', event => {
   if (event.target === homeMenu && event.clientX < homeMenu.getBoundingClientRect().left) homeMenu.close();
 });
-homeMenu.querySelector('[aria-current="page"]').addEventListener('click', event => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  homeMenu.close();
-});
-
 const homeReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 // Natural Earth 1:110m public-domain land polygons sampled at five-degree intervals.
 const globeLand = [
