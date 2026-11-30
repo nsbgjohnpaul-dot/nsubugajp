@@ -382,35 +382,3 @@ if (themeToggle) {
 window.addEventListener('storage', (event) => {
   if (event.key === themeStorageKey) applyTheme(event.newValue || 'light');
 });
-
-const homeProjects = document.querySelector('[data-home-projects]');
-if (homeProjects) {
-  const covers = [...homeProjects.querySelectorAll('.home-project-cover')];
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let current = 0;
-
-  setInterval(() => {
-    if (reducedMotion.matches || document.hidden) return;
-
-    const outgoing = covers[current];
-    current = (current + 1) % covers.length;
-    const incoming = covers[current];
-    incoming.hidden = false;
-    incoming.classList.add('is-entering');
-    outgoing.animate(
-      [{ filter: 'brightness(1)' }, { filter: 'brightness(.62)' }],
-      { duration: 780, easing: 'ease-out' }
-    );
-    incoming.animate(
-      [
-        { clipPath: 'polygon(0 0, 100% 0, 100% 0, 0 0)', transform: 'scale(1.08)' },
-        { clipPath: 'polygon(0 0, 100% 0, 100% 34%, 0 77%)', transform: 'scale(1.035)', offset: .55 },
-        { clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)', transform: 'scale(1)' },
-      ],
-      { duration: 780, easing: 'cubic-bezier(.25,.75,.25,1)' }
-    ).onfinish = () => {
-      outgoing.hidden = true;
-      incoming.classList.remove('is-entering');
-    };
-  }, 3600);
-}

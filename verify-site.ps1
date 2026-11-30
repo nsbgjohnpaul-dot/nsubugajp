@@ -82,7 +82,7 @@ try {
   $null=Js 'document.querySelector("[data-sound-toggle]").click()'
   Assert (Js 'document.querySelector("[data-sound-toggle]").getAttribute("aria-pressed")==="true" && typeof audioPlayer==="undefined"') 'Sound control re-enables effects without a music player'
   $reference=$null
-  foreach($page in @('index.html','work.html','about.html','idea-box.html','contact.html','body-and-soil.html')) {
+  foreach($page in @('work.html','about.html','idea-box.html','contact.html','body-and-soil.html')) {
     Visit $page
     Assert (Js 'document.querySelectorAll(".about-background-stage").length===1 && document.querySelectorAll(".about-character-field span:not([data-background-extension])").length===8000 && !!document.querySelector(".about-character-field [data-background-extension]")') "Shared background and edge extension load on $page"
     $positions=Js 'JSON.stringify([".audio-indicator",".site-header nav",".header-location"].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [Math.round(r.x*10)/10,Math.round(r.y*10)/10]}))'
@@ -109,7 +109,7 @@ try {
   Assert ([Math]::Abs($approachBottom-$signatureBottom) -lt 1) 'Approach and signature links share a footer baseline'
   $null=Cdp 'Emulation.setDeviceMetricsOverride' @{width=390;height=844;deviceScaleFactor=1;mobile=$true}
   $mobileAnchors=$null
-  foreach($mobilePage in @('index.html','work.html','about.html','idea-box.html','contact.html','body-and-soil.html')) {
+  foreach($mobilePage in @('work.html','about.html','idea-box.html','contact.html','body-and-soil.html')) {
     Visit $mobilePage
     Assert (Js '(() => { const inquiry = document.querySelector(".header-inquiry"); return (!inquiry || getComputedStyle(inquiry).display === "none") && getComputedStyle(document.querySelector(".site-header nav")).display === "block"; })()') "Mobile header uses the three-column Figma layout: $mobilePage"
     $anchors=Js 'JSON.stringify([".audio-indicator",".site-header nav",".header-location"].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [Math.round(r.left),Math.round(r.top)]}))'
@@ -118,6 +118,9 @@ try {
     Assert (Js 'document.querySelector(".header-location").getBoundingClientRect().right<=innerWidth && !!document.querySelector(".sound-icon")') "Mobile header fits and sound control loads: $mobilePage"
   }
   Visit 'index.html'
+  Assert (Js 'document.querySelector(".home-portrait").naturalWidth===854 && /^EAT \d{2}:\d{2}$/.test(document.querySelector("[data-clock]").textContent)') 'Homepage portrait and live Kampala clock load'
+  Assert (Js '(()=>{const menu=document.querySelector(".home-menu");menu.querySelector("summary").click();return menu.open&&menu.querySelector("a[href=\"work.html\"]").getClientRects().length>0})()') 'Homepage navigation opens from the name'
+  $null=Js 'document.querySelector(".home-menu").open=false'
   $shot=Cdp 'Page.captureScreenshot' @{format='png';captureBeyondViewport=$false}
   [IO.File]::WriteAllBytes((Join-Path $Root 'mobile-header-preview.png'),[Convert]::FromBase64String($shot.data))
   $null=Cdp 'Emulation.setTouchEmulationEnabled' @{enabled=$true;maxTouchPoints=1}
@@ -134,6 +137,7 @@ try {
   Assert (Js 'document.querySelector(".contact-letter").action === "mailto:hello@nsubugajp.com" && document.querySelector(".contact-message").required') 'Contact letter opens an email draft and requires a message'
   $allPages=Get-ChildItem -LiteralPath $Root -Filter '*.html' -File
   foreach($localPage in $allPages) {
+    if ($localPage.Name -eq 'index.html') { continue }
     $markup=[IO.File]::ReadAllText($localPage.FullName)
     Assert ($markup.Contains('src="about-background.js"') -and $markup.Contains('src="about-interaction.js"') -and $markup.Contains('href="about-motion.css"')) "Shared background assets included: $($localPage.Name)"
   }
