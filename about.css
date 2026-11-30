@@ -22,7 +22,7 @@ body.page-about .about-main { --bio-leading: 1.08; display: grid; flex: none; po
 .page-about .about-main .approach-link { position: relative; grid-column: 1; grid-row: 4; width: max-content; margin: clamp(1.5rem, 4svh, 3rem) 0 var(--footer-baseline); z-index: 2; }
 .page-about .about-main .about-details { display: contents; }
 .page-about .about-main .about-details > section { grid-column: 3; grid-row: 3; width: auto; margin: 2.8125vw 0 0; }
-.page-about .about-main .about-details .year { position: absolute; z-index: 0; left: 25.78125vw; top: auto; right: auto; bottom: var(--about-viewport-bottom); margin: 0; color: color-mix(in srgb, var(--ink) 15%, transparent); opacity: 1; font: 700 18.229167vw/.72 var(--font-body); letter-spacing: 0; pointer-events: none; }
+.page-about .about-main .about-details .year { position: absolute; z-index: 0; left: 37.5vw; top: auto; right: auto; bottom: var(--about-viewport-bottom); margin: 0; color: color-mix(in srgb, var(--ink) 15%, transparent); opacity: 1; font: 700 18.229167vw/.72 var(--font-body); letter-spacing: 0; pointer-events: none; }
 @media (max-width: 800px) {
   body.page-about .site-header { height: auto; min-height: 150px; padding: 1.25rem var(--gutter); grid-template-columns: minmax(0, 1fr) auto; }
   body.page-about .site-header .header-location { grid-column: 2; grid-row: 1; }
@@ -166,4 +166,3 @@ html.about-inline-process > body.page-about {
   height: auto;
   overflow-y: auto;
 }
-
