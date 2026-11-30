@@ -43,12 +43,16 @@ body.page-about .about-main { --bio-leading: 1.08; display: grid; flex: none; po
   .page-about .about-main .about-details .year { display: none; }
 }.page-about .about-main .about-intro img { grid-area: auto; }
 @media (min-width: 801px) {
-  html:has(> body.page-about) { overflow-y: auto; }
-  body.page-about { height: auto; min-height: 100svh; overflow-x: clip; overflow-y: visible; }
+  html:has(> body.page-about) { overflow: hidden; }
+  body.page-about { height: 100svh; overflow: hidden; }
   body.page-about .about-main {
     --about-viewport-bottom: calc(100% + var(--header-space) - 100svh);
+    --about-copy-size: min(1.979167vw, 3.7svh);
     min-height: calc(100svh - var(--header-space));
   }
+  .page-about .about-main .about-intro h1,
+  .page-about .about-main .about-statement h2 { font-size: var(--about-copy-size); }
+  .page-about .about-main .about-statement .eyebrow { margin-block: clamp(1rem, min(2.9vw, 3.5svh), 3rem); }
 }
 
 @supports (text-box: trim-end cap alphabetic) {
@@ -76,10 +80,12 @@ body.page-about::before { display: none; }
   .page-about .site-header .clock { position: absolute; left: .0520833vw; top: 1.3541667vw; margin: 0; font-size: .7291667vw; font-weight: 600; color: var(--muted); white-space: nowrap; }
   .page-about .site-header .header-inquiry { position: absolute; left: 80.3125vw; top: 3.2291667vw; padding: 0; font-size: .7291667vw; font-weight: 300; line-height: normal; }
   .page-about .header-inquiry a { font-weight: 600; }
-  .page-about .about-main .about-capabilities { margin-top: 5.78125vw; }
+  .page-about .about-main .about-capabilities { margin-top: min(5.78125vw, 9svh); }
   .page-about .about-capabilities .eyebrow { margin-bottom: .5729167vw; color: var(--muted); line-height: 1.1979167vw; }
   .page-about .about-details h2 { color: var(--muted); line-height: 1.1979167vw; margin-bottom: .4166667vw; }
-  .page-about .about-main .about-details > section { margin-top: 2.8125vw; }
+  .page-about .about-main .about-details > section { margin-top: min(2.8125vw, 4svh); }
+  .page-about .about-capabilities ul,
+  .page-about .about-details ul { font-size: min(.9375vw, 2.2svh); }
 }
 @media (prefers-reduced-motion: reduce) { .about-character-field { animation: none; } }
 @media (min-width: 801px) {
@@ -155,7 +161,7 @@ body.page-about::before { display: none; }
 .page-about .approach-dialog .process-illustration { aspect-ratio:469 / 380; }
 .page-about .approach-dialog .process-illustration > svg { width:90%; height:auto; aspect-ratio:469 / 422; }
 .page-about .approach-dialog .process-illustration > svg > svg { width:revert; height:revert; aspect-ratio:auto; }
-html.about-inline-process,
+html.about-inline-process:has(> body.page-about),
 html.about-inline-process > body.page-about {
   height: auto;
   overflow-y: auto;

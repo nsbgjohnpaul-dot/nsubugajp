@@ -1,7 +1,7 @@
 /* Shared navigation and audio controls: identical anchors on every page. */
 :root { --project-title-size: min(3.75rem, 3.65vw, 5.4svh); --audio-inset: 5.4166667vw; }
 body[class] { --header-space:clamp(8.5rem,17svh,11rem); --footer-baseline:7svh; --header-email-size:clamp(10px,.7291667vw,14px); --location-inset:47.5520833vw; --page-right-inset:5.4166667vw; padding-top:var(--header-space); }
-body.page-about { --header-space:10.78125vw; }
+body.page-about { --header-space:min(10.78125vw, 20svh); }
 body.page-idea { --header-space:8.4895833vw; }
 body.page-case { --header-space:clamp(9rem,10vw,12rem); }
 @supports not (height: 1svh) {

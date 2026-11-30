@@ -37,7 +37,12 @@
   <main id="main" class="work-main">
     <section class="work-gallery" data-work-gallery aria-label="Selected work, 16 artworks" aria-roledescription="carousel" tabindex="0">
       <svg class="work-blob-definitions" width="0" height="0" aria-hidden="true">
-        <defs><clipPath id="work-blob-clip" clipPathUnits="objectBoundingBox"><path></path></clipPath></defs>
+        <defs>
+          <clipPath id="work-tile-clip" clipPathUnits="objectBoundingBox">
+            <path d="M .065 .06 C .31 .008 .69 .008 .935 .06 Q .986 .071 .982 .144 C .994 .37 .994 .63 .982 .856 Q .986 .929 .935 .94 C .69 .992 .31 .992 .065 .94 Q .014 .929 .018 .856 C .006 .63 .006 .37 .018 .144 Q .014 .071 .065 .06 Z"></path>
+          </clipPath>
+          <clipPath id="work-blob-clip" clipPathUnits="objectBoundingBox"><path></path></clipPath>
+        </defs>
       </svg>
       <div class="work-gallery-stage">
         <article class="work-gallery-card" data-title="Africa" data-category="Selected project" role="group" aria-label="Project 1 of 16"><a class="work-artwork" href="project-01.html" draggable="false" aria-label="View AFRICA case study"><img src="assets/africa-cover.webp" alt="AFRICA artwork" draggable="false" decoding="async"></a></article>
