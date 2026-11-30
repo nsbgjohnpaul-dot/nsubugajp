@@ -48,7 +48,6 @@ body[class]:not(.page-case) > footer .frame-signature,
 body[class]:not(.page-case) > footer.frame-signature { position:static; display:block; width:max-content; margin:0; padding:0; font:700 clamp(12px,.78125vw,15px)/1.25 var(--font-body); }
 body[class]:not(.page-case) > footer.frame-signature { position:fixed; }
 body[class] > footer .frame-copyright { position:fixed; right:5vw; bottom:var(--footer-baseline); margin:0; font-size:12px; line-height:18.75px; }
-body.page-about .about-main .approach-link { position:fixed; z-index:6; inset:auto auto var(--footer-baseline) 6.0416667vw; margin:0; padding:0; width:max-content; font:700 clamp(12px,.78125vw,15px)/1.25 var(--font-body); }
 body.page-work .work-main { margin-bottom:10svh; }
 @media (max-width:800px) {
   :root { --project-title-size: clamp(1.75rem, 7.5vw, 2.5rem); }
@@ -64,16 +63,14 @@ body.page-work .work-main { margin-bottom:10svh; }
   body:is(.page-idea, .page-work) > footer .footer-email { inset-inline:auto var(--mobile-location-inset); }
   body[class] > .site-header .header-inquiry { display:none; }
   body[class]:not(.page-case) > footer { left:var(--gutter); }
-  body.page-about .about-main .approach-link { position:static; margin:0; }
   html:has(> body.page-about), html:has(> body.page-idea) { height:auto; overflow:auto; }
   body.page-about, body.page-idea { height:auto; min-height:100svh; overflow-y:auto; padding-bottom:5rem; }
-  body.page-about .about-main .approach-link { margin-bottom:.5rem; }
   body.page-about .about-main .about-intro img { margin-bottom:2rem; }
   body.page-work .work-main { margin-bottom:4.5rem; }
 }
 body[class] > .skip { position:absolute; top:0; left:0; z-index:30; }
 @media (max-width:800px) {
-  body.page-about .about-main .approach-link { position:fixed; inset:auto auto var(--footer-baseline) var(--gutter); margin:0; }
+  body.page-about .about-main .approach-link { position:fixed; z-index:6; inset:auto auto var(--footer-baseline) var(--gutter); margin:0; }
 }
 /* Match footer signatures to the header email. */
 body[class]:not(.page-case) > footer .frame-signature,
@@ -87,11 +84,6 @@ body.page-about .about-main .approach-link {
   font: 700 12px/1.25 var(--font-body);
   letter-spacing: 0;
   text-transform: none;
-}
-/* Match the process link to the bio's left edge. */
-body.page-about .about-main .approach-link { left:4.947917vw; }
-@media (max-width:800px) {
-  body.page-about .about-main .approach-link { left:var(--gutter); }
 }
 .case-project-navigation { display:flex; justify-content:space-between; flex-wrap:wrap; gap:1.25rem; margin-top:3rem; font-size:.85rem; }
 /* One shared About-style character background on every page. */
