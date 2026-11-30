@@ -1,5 +1,7 @@
 body.page-home {
   --home-right-inset: var(--page-right-inset);
+  --home-portrait-width: min(85svh, clamp(41.25vw, 74svh, 47vw));
+  --home-portrait-center: calc(27.6042vw + var(--home-portrait-width) / 2);
   min-height: 100svh;
   margin: 0;
   padding: 0;
@@ -20,7 +22,12 @@ body.page-home > .home-header {
   justify-content: space-between;
 }
 
-.home-header .theme-toggle { position: relative; flex: none; }
+.home-header .theme-toggle {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--home-portrait-center) - var(--audio-inset));
+  transform: translate(-50%, -50%);
+}
 
 .home-menu-toggle,
 .home-menu button {
@@ -32,6 +39,8 @@ body.page-home > .home-header {
   font: 600 .875rem/1.2 var(--font-body);
   cursor: pointer;
 }
+
+.home-menu-toggle { border-color: transparent; background: transparent; }
 
 .home-menu {
   position: fixed;
@@ -99,9 +108,10 @@ body.page-home .home-main {
 .home-portrait-frame {
   position: absolute;
   top: 12%;
-  left: 27.6042%;
-  width: min(85svh, clamp(41.25vw, 74svh, 47vw));
+  left: var(--home-portrait-center);
+  width: var(--home-portrait-width);
   aspect-ratio: 854 / 1024;
+  transform: translateX(-50%);
 }
 
 .home-portrait {
@@ -113,11 +123,11 @@ body.page-home .home-main {
 .home-name,
 .home-role {
   position: absolute;
+  top: 52.49%;
   margin: 0;
 }
 
 .home-name {
-  top: 52.49%;
   left: var(--audio-inset);
 }
 
@@ -143,7 +153,6 @@ body.page-home .home-main {
 }
 
 .home-role {
-  top: 54.24%;
   right: var(--home-right-inset);
 }
 
@@ -151,20 +160,26 @@ body.page-home .home-main {
 .home-role { font: 400 clamp(.8125rem, .9375vw, 1.125rem)/1.25 var(--font-body); }
 
 @media (max-width: 800px) {
-  body.page-home { --home-right-inset: var(--mobile-location-inset); }
+  body.page-home {
+    --home-right-inset: var(--mobile-location-inset);
+    --home-portrait-width: min(100vw, 68svh);
+    --home-portrait-center: 50vw;
+  }
   body.page-home > .home-header { top: 15px; }
 
   .home-portrait-frame {
     top: auto;
     bottom: 0;
-    left: 50%;
-    width: min(100vw, 68svh);
-    transform: translateX(-50%);
   }
 
-  .home-name { top: 19%; }
+  .home-name,
+  .home-role { top: 19%; }
   .home-location { gap: .4rem; font-size: 12px; }
   .home-clock { margin-top: 0; font-size: 12px; font-weight: 500; line-height: 1.35; }
   .home-globe { width: clamp(1.8rem, 7vw, 2.4rem); }
-  .home-role { top: 19%; text-align: right; }
+  .home-role { text-align: right; }
+}
+
+@media (max-width: 360px) {
+  .home-header .theme-toggle { top: calc(100% + .75rem); transform: translateX(-50%); }
 }
