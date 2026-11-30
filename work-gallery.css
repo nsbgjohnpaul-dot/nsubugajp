@@ -12,12 +12,10 @@ body.page-work .work-main {
 }
 
 .work-gallery {
-  /* Scale the measured 720 × 1280 reference composition to fit the viewport. */
-  --work-reference-pixel: min(100svh / 1280, 100vw / 720);
-  --work-tile-width: calc(428 * var(--work-reference-pixel));
-  --work-wheel-radius: 70.3125cqh;
-  --work-wheel-step: 15deg;
-  --work-wheel-center: calc(100% - 20.87721244cqh - min(1.5vw, 1.5rem));
+  --work-tile-width: min(47cqh, 36vw);
+  --work-wheel-radius: 66cqh;
+  --work-wheel-step: 17deg;
+  --work-wheel-center: calc(100% - var(--work-tile-width) / 2 - min(3vw, 3rem));
   position: fixed;
   inset: 0;
   container-type: size;
@@ -49,10 +47,11 @@ body.page-work .work-main {
   aspect-ratio: 428 / 265;
   margin: 0;
   z-index: var(--work-layer, 0);
-  transform: translate(-50%, -50%) rotate(calc(-1 * var(--work-angle)));
+  transform: translate(-50%, -50%) rotate(calc(-1 * var(--work-angle))) scale(var(--work-card-scale, 1));
 }
 
 .work-gallery-card[data-current] { z-index: var(--work-layer, 1); }
+.work-gallery-card:has(> .has-blob) { z-index: 104; }
 
 .work-gallery:not([data-active-index]) .work-gallery-card:not(:nth-child(2)) {
   visibility: hidden;
@@ -93,11 +92,41 @@ body.page-work .work-main {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
   filter: saturate(.78) brightness(.91);
   transform: scale(calc(1 + var(--work-focus, 0) * .045));
   transition: filter .3s ease;
+}
+
+.work-blob-definitions { position: absolute; pointer-events: none; }
+
+.work-artwork.has-blob {
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+
+.work-artwork.has-blob img,
+.work-artwork.has-blob img.work-artwork-fit {
+  clip-path: url(#work-blob-clip);
+  transform: scale(var(--work-blob-scale, 1));
+}
+
+.work-blob-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 58%, transparent);
+  stroke-width: 1.6px;
+  opacity: var(--work-blob-strength, 0);
+  transform: scale(calc(var(--work-blob-scale, 1) + .035));
+  filter: drop-shadow(0 0 5px var(--line));
+  pointer-events: none;
 }
 
 .work-artwork img.work-artwork-fit {
@@ -235,6 +264,7 @@ body.page-work > footer .frame-signature--work {
 @media (max-width: 800px) {
   .work-gallery {
     --work-tile-width: min(59vw, 42cqh);
+    --work-wheel-center: calc(100% - var(--work-tile-width) / 2 - 5vw);
   }
 
   .work-gallery-stage {
