@@ -4,6 +4,8 @@
   const stage = gallery.querySelector('.work-gallery-stage');
   const cards = [...gallery.querySelectorAll('.work-gallery-card')];
   const highlight = gallery.querySelector('.work-creative');
+  const highlightToggle = highlight.querySelector('.work-highlight-toggle');
+  const highlightDetails = highlight.querySelector('.work-highlight-details');
   const highlightLink = highlight.querySelector('.work-highlight-link');
   const highlightTitle = highlight.querySelector('[data-highlight-title]');
   const highlightArtwork = highlight.querySelector('[data-highlight-artwork]');
@@ -43,6 +45,7 @@
   let lastFrame = 0;
   let openingAnimation;
   let previousHighlightTap;
+  let highlightPinned = false;
   let followPosition = false;
   let wheelSettleTimer;
   const blobClip = gallery.querySelector('#work-blob-clip path');
@@ -241,7 +244,7 @@
     else if (event.key === ' ' && !event.target.closest('button,a')) { event.preventDefault(); step(event.shiftKey ? -1 : 1); }
   });
   gallery.addEventListener('pointerdown', event => {
-    if (openingAnimation || !event.isPrimary || event.button !== 0 || event.target.closest('.work-highlight-link')) return;
+    if (openingAnimation || !event.isPrimary || event.button !== 0 || event.target.closest('.work-highlight-link, .work-highlight-toggle')) return;
 
     suppressClick = false;
     drag = { id:event.pointerId, y:event.clientY, start:position, span:Math.max(stage.clientHeight * .18, 80), lastY:event.clientY, time:event.timeStamp, velocity:0, moved:false };
@@ -285,6 +288,32 @@
     if (drag?.id === event.pointerId && !drag.moved) drag = null;
   });
   gallery.addEventListener('lostpointercapture', event => { if (drag) finishDrag(event); });
+  function setHighlightExpanded(expanded) {
+    highlight.toggleAttribute('data-expanded', expanded);
+    highlightToggle.setAttribute('aria-expanded', String(expanded));
+    highlightDetails.inert = !expanded;
+    if (!expanded) previousHighlightTap = undefined;
+  }
+
+  highlightToggle.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') setHighlightExpanded(true);
+  });
+  highlight.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse' && !highlightPinned && !highlightDetails.contains(document.activeElement)) {
+      setHighlightExpanded(false);
+    }
+  });
+  highlightToggle.addEventListener('click', () => {
+    highlightPinned = !highlightPinned;
+    setHighlightExpanded(highlightPinned);
+  });
+  highlight.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || highlightDetails.inert) return;
+    event.preventDefault();
+    highlightPinned = false;
+    highlightToggle.focus();
+    setHighlightExpanded(false);
+  });
   highlightLink.addEventListener('click', event => {
     if (event.detail === 0) return;
     event.preventDefault();

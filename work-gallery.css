@@ -144,6 +144,21 @@ body.page-work .work-main {
   pointer-events: none;
 }
 
+.work-creative[data-expanded] { pointer-events: auto; }
+
+.work-highlight-details {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 100% 0 0);
+  opacity: 0;
+  transition: clip-path .38s cubic-bezier(.22, .75, .24, 1), opacity .2s ease;
+}
+
+.work-creative[data-expanded] .work-highlight-details {
+  clip-path: inset(0);
+  opacity: 1;
+}
+
 .work-highlight-link {
   position: absolute;
   z-index: 3;
@@ -168,11 +183,32 @@ body.page-work .work-main {
 }
 
 .work-creative .work-highlight-title {
+  z-index: 4;
   top: calc(150 / 614 * 100%);
   left: 0;
-  width: calc(324 / 1430 * 100%);
-  font-size: calc(56 / 1430 * 100cqw);
+  width: 76%;
+  font-size: clamp(1rem, 2.35vw, 2rem);
 }
+
+.work-creative[data-expanded] .work-highlight-title {
+  width: calc(324 / 1430 * 100%);
+  font-size: max(.7rem, calc(56 / 1430 * 100cqw));
+}
+
+.work-highlight-toggle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.work-highlight-indicator { margin-inline-start: .35em; font-weight: 400; }
+.work-creative[data-expanded] .work-highlight-indicator { display: none; }
+.work-highlight-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: .25rem; }
 
 .work-creative-artwork {
   position: absolute;
@@ -182,6 +218,7 @@ body.page-work .work-main {
   width: calc(746 / 1430 * 100%);
   aspect-ratio: 746 / 495;
   object-fit: cover;
+  clip-path: url(#work-tile-clip);
   filter: grayscale(1);
   transition: filter .3s ease;
 }
@@ -253,9 +290,16 @@ body.page-work > footer .frame-signature--work {
     transform: translateX(-50%);
   }
 
+  .work-creative[data-expanded] .work-highlight-title {
+    top: -1.35rem;
+    width: 100%;
+    font-size: .875rem;
+  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
   .work-artwork img,
-  .work-creative-artwork { transition: none; }
+  .work-creative-artwork,
+  .work-highlight-details { transition-property: none; }
 }
