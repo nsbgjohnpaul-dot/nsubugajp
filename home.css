@@ -1,5 +1,7 @@
 body.page-home {
   --home-right-inset: var(--page-right-inset);
+  --home-header-top: clamp(1rem, 1.6vw, 2rem);
+  --home-globe-width: clamp(2.5rem, 4.4vw, 4.5rem);
   --home-portrait-span: min(85svh, clamp(41.25vw, 74svh, 47vw));
   --home-portrait-width: calc(var(--home-portrait-span) * .95);
   --home-portrait-center: calc(27.6042vw + var(--home-portrait-span) / 2);
@@ -11,13 +13,22 @@ body.page-home {
   font-family: var(--font-body);
 }
 
+@media (min-width: 801px) {
+  body.page-home {
+    --home-portrait-clearance: clamp(5.5rem, 10svh, 7rem);
+    --home-portrait-space: calc(100svh - var(--home-header-top) - var(--home-globe-width) / 2 - 12px - var(--home-portrait-clearance));
+    /* The visible cutout is 905 rows high, excluding its transparent edges. */
+    --home-portrait-width: min(calc(var(--home-portrait-span) * .95), calc(var(--home-portrait-space) * 854 / 905));
+  }
+}
+
 body.page-home::before { display: none; }
 
 body.page-home > .home-header {
   position: absolute;
   z-index: 2;
   inset-inline: var(--audio-inset) var(--home-right-inset);
-  top: clamp(1rem, 1.6vw, 2rem);
+  top: var(--home-header-top);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -169,7 +180,7 @@ body.page-home .home-main {
 }
 
 .home-globe {
-  width: clamp(2.5rem, 4.4vw, 4.5rem);
+  width: var(--home-globe-width);
   height: auto;
 }
 
