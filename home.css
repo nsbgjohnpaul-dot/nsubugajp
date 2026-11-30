@@ -17,7 +17,7 @@ body.page-home > .home-header {
   position: absolute;
   z-index: 2;
   inset-inline: var(--audio-inset) var(--home-right-inset);
-  top: clamp(1.75rem, 2.8645833vw, 3.4375rem);
+  top: clamp(1rem, 1.6vw, 2rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
