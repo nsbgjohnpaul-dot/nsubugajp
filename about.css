@@ -19,7 +19,7 @@ body.page-about .about-main { --bio-leading: 1.08; display: grid; flex: none; po
 .page-about .about-main .about-statement { display: contents; }
 .page-about .about-main .about-statement .eyebrow { grid-column: 1; grid-row: 2; padding-left: 11.302083vw; text-align: left; margin: clamp(1.75rem, 2.9vw, 3rem) 0; color: var(--ink); font: 700 1.770833vw/1.2 var(--font-body); }
 .page-about .about-main .about-statement h2 { grid-column: 1; grid-row: 3; width: 37.5vw; margin: 0; color: var(--ink); font: 700 1.979167vw/var(--bio-leading) var(--font-body); letter-spacing: 0; text-transform: uppercase; }
-.page-about .about-main .approach-link { position: relative; grid-column: 1; grid-row: 4; margin: 3.177083vw 0 3.645833vw .364583vw; font-size: .729167vw; z-index: 2; }
+.page-about .about-main .approach-link { position: relative; grid-column: 1; grid-row: 4; width: max-content; margin: clamp(1.5rem, 4svh, 3rem) 0 var(--footer-baseline); z-index: 2; }
 .page-about .about-main .about-details { display: contents; }
 .page-about .about-main .about-details > section { grid-column: 3; grid-row: 3; width: auto; margin: 2.8125vw 0 0; }
 .page-about .about-main .about-details .year { position: absolute; z-index: 0; left: 25.78125vw; top: auto; right: auto; bottom: var(--about-viewport-bottom); margin: 0; color: color-mix(in srgb, var(--ink) 15%, transparent); opacity: 1; font: 700 18.229167vw/.72 var(--font-body); letter-spacing: 0; pointer-events: none; }
@@ -43,7 +43,8 @@ body.page-about .about-main { --bio-leading: 1.08; display: grid; flex: none; po
   .page-about .about-main .about-details .year { display: none; }
 }.page-about .about-main .about-intro img { grid-area: auto; }
 @media (min-width: 801px) {
-  body.page-about { height: 100svh; overflow-y: hidden; }
+  html:has(> body.page-about) { overflow-y: auto; }
+  body.page-about { height: auto; min-height: 100svh; overflow-x: clip; overflow-y: visible; }
   body.page-about .about-main {
     --about-viewport-bottom: calc(100% + var(--header-space) - 100svh);
     min-height: calc(100svh - var(--header-space));
@@ -79,7 +80,6 @@ body.page-about::before { display: none; }
   .page-about .about-capabilities .eyebrow { margin-bottom: .5729167vw; color: var(--muted); line-height: 1.1979167vw; }
   .page-about .about-details h2 { color: var(--muted); line-height: 1.1979167vw; margin-bottom: .4166667vw; }
   .page-about .about-main .about-details > section { margin-top: 2.8125vw; }
-  .page-about .about-main .approach-link { font-size: .78125vw; line-height: 1.1979167vw; font-weight: 700; margin-top: 2.760417vw; }
 }
 @media (prefers-reduced-motion: reduce) { .about-character-field { animation: none; } }
 @media (min-width: 801px) {
