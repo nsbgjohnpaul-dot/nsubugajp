@@ -13,8 +13,8 @@ body.page-work .work-main {
 
 .work-gallery {
   --work-tile-width: min(47cqh, 36vw);
-  --work-wheel-radius: 85cqh;
-  --work-wheel-step: 18deg;
+  --work-wheel-radius: 66cqh;
+  --work-wheel-step: 17deg;
   --work-wheel-center: calc(100% - var(--work-tile-width) / 2 - min(8vw, 8rem));
   position: fixed;
   inset: 0;

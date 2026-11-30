@@ -201,7 +201,7 @@
       }
       card.style.setProperty('--work-offset', distance);
       card.style.setProperty('--work-focus', Math.max(0, 1 - depth));
-      card.style.setProperty('--work-card-scale', 1 / (1 + depth * 1.05));
+      card.style.setProperty('--work-card-scale', 1 / (1 + depth * .37));
       card.style.setProperty('--work-layer', 100 - Math.round(depth * 10));
       card.style.opacity = Math.min(1, (2.5 - depth) * 2);
       card.style.visibility = 'visible';
