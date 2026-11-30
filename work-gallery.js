@@ -3,8 +3,6 @@
   if (!gallery) return;
   const stage = gallery.querySelector('.work-gallery-stage');
   const cards = [...gallery.querySelectorAll('.work-gallery-card')];
-  const title = gallery.querySelector('[data-work-title]');
-  const category = gallery.querySelector('[data-work-category]');
   const highlight = gallery.querySelector('.work-creative');
   const highlightLink = highlight.querySelector('.work-highlight-link');
   const highlightTitle = highlight.querySelector('[data-highlight-title]');
@@ -146,11 +144,6 @@
   });
   stage.addEventListener('pointerleave', releaseBlob);
 
-  function showDetails(card) {
-    title.textContent = card.dataset.title;
-    category.textContent = card.dataset.category;
-  }
-
   function showHighlight(card) {
     const project = projectHighlights[card.dataset.title];
     highlightLink.href = card.querySelector('.work-artwork').href;
@@ -171,7 +164,6 @@
     if (next === selected && gallery.hasAttribute('data-active-index')) return;
     selected = next;
     const card = cards[selected];
-    showDetails(card);
     showHighlight(card);
     gallery.dataset.activeIndex = selected;
     cards.forEach((item, i) => {
@@ -220,20 +212,9 @@
     const delta = ((destination - target + cards.length * 1.5) % cards.length + cards.length) % cards.length - cards.length / 2;
     target = Math.round(target + delta);
     updateSelection(target);
-    showDetails(cards[selected]);
     render();
   }
   function step(direction) { go(Math.round(target) + direction); }
-
-  stage.addEventListener('pointerover', event => {
-    if (event.pointerType !== 'mouse' || drag || openingAnimation) return;
-    const card = event.target.closest('.work-gallery-card');
-    if (card) showDetails(card);
-  });
-
-  stage.addEventListener('pointerout', event => {
-    if (!event.relatedTarget?.closest?.('.work-gallery-card')) showDetails(cards[selected]);
-  });
 
   gallery.addEventListener('wheel', event => {
     if (event.ctrlKey || openingAnimation || drag) return;
@@ -337,16 +318,6 @@
       ], { duration: 440, easing: 'cubic-bezier(.22, .75, .24, 1)', fill: 'forwards' });
       openingAnimation.onfinish = () => location.assign(link.href);
     });
-    link.addEventListener('focus', () => showDetails(card));
-  });
-  gallery.addEventListener('focusin', () => {
-    title.setAttribute('aria-live', 'polite');
-  });
-  gallery.addEventListener('focusout', event => {
-    if (!gallery.contains(event.relatedTarget)) {
-      title.setAttribute('aria-live', 'off');
-      showDetails(cards[selected]);
-    }
   });
   window.addEventListener('pageshow', event => {
     if (!event.persisted) return;

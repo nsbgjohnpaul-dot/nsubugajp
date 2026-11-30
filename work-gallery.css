@@ -74,7 +74,7 @@ body.page-work .work-main {
 .work-gallery-card[data-opening] { z-index: 110; }
 
 .work-gallery.is-opening .work-gallery-card:not([data-opening]) .work-artwork,
-.work-gallery.is-opening :is(.work-gallery-summary, .work-creative) {
+.work-gallery.is-opening .work-creative {
   opacity: 0;
   transition: opacity .24s ease;
 }
@@ -131,24 +131,16 @@ body.page-work .work-main {
   filter: none;
 }
 
-.work-gallery-summary {
-  position: absolute;
-  z-index: 105;
-  top: 50%;
-  left: var(--location-inset);
-  width: max(12rem, calc(var(--work-wheel-center) - var(--work-tile-width) / 2 - var(--location-inset) - 1.25rem));
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
 .work-creative {
+  --work-explainer-end: calc(var(--work-wheel-center) - var(--work-tile-width) / 2 - clamp(1.5rem, 3vw, 3rem));
+  --work-explainer-space: calc(var(--work-explainer-end) - var(--audio-inset));
   position: absolute;
   top: 50%;
-  left: var(--audio-inset);
-  width: min(41.5vw, 90svh, 40rem);
+  left: calc(var(--audio-inset) + var(--work-explainer-space) / 2);
+  width: min(var(--work-explainer-space), 49vw, 90svh, 46rem);
   aspect-ratio: 1430 / 614;
   container-type: inline-size;
-  transform: translateY(-50%);
+  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
@@ -238,18 +230,6 @@ body.page-work .work-main {
   .work-highlight-delivered span:first-child { color: CanvasText; background: none; }
 }
 
-.work-gallery-summary h2 {
-  margin: 0;
-  font: 650 calc(var(--project-title-size) * 1.08)/1.15 var(--font-headline);
-  letter-spacing: -.02em;
-}
-
-.work-gallery-summary > p {
-  margin: .35rem 0 0;
-  color: var(--muted);
-  font-size: clamp(.65rem, .8vw, .8rem);
-}
-
 body.page-work > footer .frame-signature--work {
   text-decoration: underline;
 }
@@ -265,22 +245,12 @@ body.page-work > footer .frame-signature--work {
     container-type: size;
   }
 
-  .work-gallery-summary {
-    top: auto;
-    left: auto;
-    right: var(--mobile-location-inset);
-    bottom: calc(var(--footer-baseline) + 1.25rem);
-    width: 39%;
-    transform: none;
-  }
-
-  .work-gallery-summary h2 { font-size: clamp(1.15rem, 4.8vw, 2rem); }
-
   .work-creative {
     top: auto;
+    left: 50%;
     bottom: calc(var(--footer-baseline) + 1.25rem);
-    width: min(47.5vw, 22svh);
-    transform: none;
+    width: min(66vw, 28svh);
+    transform: translateX(-50%);
   }
 
 }
