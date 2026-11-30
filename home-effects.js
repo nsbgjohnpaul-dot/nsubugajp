@@ -66,8 +66,10 @@ const gridPoints = [];
 const globeTilt = 12 * degrees;
 const globeMidpoint = globe.width / 2;
 const globeRadius = globeMidpoint - 3;
+const globeRotationPeriod = 18000;
 let globeFrame;
-let previousGlobeTime = -Infinity;
+let previousGlobeTime;
+let globeElapsed = 0;
 let globeColors;
 
 function globePoint(latitude, longitude) {
@@ -156,9 +158,12 @@ function drawGlobe(longitude, rippleTime) {
 
 function animateGlobe(now) {
   if (homeReducedMotion.matches || document.hidden) return;
-  if (now - previousGlobeTime >= 33) {
+  previousGlobeTime ??= now;
+  const elapsed = now - previousGlobeTime;
+  if (elapsed >= 33) {
+    globeElapsed += elapsed;
     previousGlobeTime = now;
-    drawGlobe(28 * degrees + now / 8400, now);
+    drawGlobe(28 * degrees + globeElapsed / globeRotationPeriod * 2 * Math.PI, globeElapsed);
   }
   globeFrame = requestAnimationFrame(animateGlobe);
 }
@@ -173,7 +178,8 @@ function syncGlobe() {
   };
   if (globeFrame) cancelAnimationFrame(globeFrame);
   globeFrame = undefined;
-  drawGlobe(28 * degrees);
+  previousGlobeTime = undefined;
+  drawGlobe(28 * degrees + globeElapsed / globeRotationPeriod * 2 * Math.PI);
   if (!homeReducedMotion.matches && !document.hidden) globeFrame = requestAnimationFrame(animateGlobe);
 }
 
