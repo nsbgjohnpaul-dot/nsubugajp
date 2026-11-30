@@ -13,9 +13,9 @@ body.page-work .work-main {
 
 .work-gallery {
   --work-tile-width: min(47cqh, 36vw);
-  --work-wheel-radius: 66cqh;
-  --work-wheel-step: 17deg;
-  --work-wheel-center: calc(100% - var(--work-tile-width) / 2 - min(3vw, 3rem));
+  --work-wheel-radius: 85cqh;
+  --work-wheel-step: 18deg;
+  --work-wheel-center: calc(100% - var(--work-tile-width) / 2 - min(8vw, 8rem));
   position: fixed;
   inset: 0;
   container-type: size;
@@ -126,6 +126,7 @@ body.page-work .work-main {
   background: #34371e;
 }
 
+.work-gallery-card[data-current] img,
 .work-artwork:hover img {
   filter: none;
 }
@@ -256,7 +257,7 @@ body.page-work > footer .frame-signature--work {
 @media (max-width: 800px) {
   .work-gallery {
     --work-tile-width: min(59vw, 42cqh);
-    --work-wheel-center: calc(100% - var(--work-tile-width) / 2 - 5vw);
+    --work-wheel-center: calc(100% - var(--work-tile-width) / 2 - 8vw);
   }
 
   .work-gallery-stage {
