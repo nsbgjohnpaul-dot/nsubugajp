@@ -99,14 +99,12 @@ try {
   Start-Sleep -Milliseconds 400
   Assert ((Js 'document.querySelectorAll(".about-character-field [data-reactive]").length') -eq 0) 'Reduced motion restores the original background characters'
   $null=Cdp 'Emulation.setEmulatedMedia' @{features=@()}
-  $approachBottom=Js 'document.querySelector(".approach-link").getBoundingClientRect().bottom'
+  Assert (Js 'document.querySelector(".approach-link").getBoundingClientRect().top-document.querySelector(".about-statement h2").getBoundingClientRect().bottom>=23') 'Approach & Process has room beneath the About statement'
   Visit 'idea-box.html'
   $null=Cdp 'Input.dispatchMouseEvent' @{type='mouseMoved';x=550;y=370}
   Start-Sleep -Milliseconds 120
   Assert (Js 'document.querySelector(".idea-character-canvas").hasAttribute("data-reacting")') 'Idea Box background glyphs respond to the cursor'
   Assert (Js '(async()=>{const wheel=document.querySelector(".idea-project");const rows=[...wheel.querySelectorAll("li")];const projects=rows.filter(row=>!row.hasAttribute("aria-hidden"));const frame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));for(const row of projects){wheel.scrollTop=row.offsetTop+(row.offsetHeight-wheel.clientHeight)/2;await frame();if(!row.hasAttribute("data-centered"))return false;const viewport=wheel.getBoundingClientRect();for(const item of rows){const slot=item.getBoundingClientRect();if(slot.top<viewport.top||slot.bottom>viewport.bottom)continue;const label=item.firstElementChild.getBoundingClientRect();if(label.left<viewport.left-1||label.right>viewport.right+1)return false;}}return projects.length===9;})()') 'All nine Idea Box titles center and angled labels fit the wheel width'
-  $signatureBottom=Js 'document.querySelector(".frame-signature").getBoundingClientRect().bottom'
-  Assert ([Math]::Abs($approachBottom-$signatureBottom) -lt 1) 'Approach and signature links share a footer baseline'
   $null=Cdp 'Emulation.setDeviceMetricsOverride' @{width=390;height=844;deviceScaleFactor=1;mobile=$true}
   $mobileAnchors=$null
   foreach($mobilePage in @('work.html','about.html','idea-box.html','contact.html','body-and-soil.html')) {
