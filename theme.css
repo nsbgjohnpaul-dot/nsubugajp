@@ -41,16 +41,15 @@ body[class] > .site-header .theme-toggle {
   left:calc(100% * var(--theme-toggle-position));
   top:calc(clamp(1.75rem,2.8645833vw,3.4375rem) + 1px);
   transform:translateX(-50%);
+}
+
+body[class] > :is(.site-header, .home-header) .theme-toggle {
   width:48px;
   height:24px;
   padding:0;
   border:1px solid var(--line);
   border-radius:30px;
   cursor:pointer;
-}
-
-body[class] > .site-header .theme-toggle,
-body.page-home.theme-dark > .site-header .theme-toggle {
   background:var(--surface);
   color:var(--ink);
   border-color:var(--line);
@@ -67,7 +66,8 @@ body[class] .theme-thumb { background:var(--ink); }
 body[class] .theme-toggle:focus-visible { outline:2px solid var(--ink); outline-offset:4px; }
 
 @media (max-width:800px) {
-  body[class] > .site-header .theme-toggle { left:44%; top:16px; width:44px; height:22px; }
+  body[class] > .site-header .theme-toggle { left:44%; top:16px; }
+  body[class] > :is(.site-header, .home-header) .theme-toggle { width:44px; height:22px; }
   .theme-toggle svg { top:4px; width:12px; height:12px; }
   .theme-thumb { top:2px; left:3px; width:16px; height:16px; }
   .theme-dark .theme-thumb { left:23px; }

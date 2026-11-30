@@ -12,6 +12,11 @@ homeMenu.addEventListener('close', () => {
 homeMenu.addEventListener('click', event => {
   if (event.target === homeMenu && event.clientX < homeMenu.getBoundingClientRect().left) homeMenu.close();
 });
+homeMenu.querySelector('[aria-current="page"]').addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  homeMenu.close();
+});
 
 const homeReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 // Natural Earth 1:110m public-domain land polygons sampled at five-degree intervals.
@@ -63,6 +68,7 @@ const globeMidpoint = globe.width / 2;
 const globeRadius = globeMidpoint - 3;
 let globeFrame;
 let previousGlobeTime = -Infinity;
+let globeColors;
 
 function globePoint(latitude, longitude) {
   const lat = latitude * degrees;
@@ -100,17 +106,17 @@ function drawGlobe(longitude) {
   }
 
   globeContext.clearRect(0, 0, globe.width, globe.height);
-  globeContext.strokeStyle = '#a6a0a0';
+  globeContext.strokeStyle = globeColors.outline;
   globeContext.lineWidth = 1.1;
   globeContext.beginPath();
   globeContext.arc(globeMidpoint, globeMidpoint, globeRadius, 0, Math.PI * 2);
   globeContext.stroke();
-  globeContext.fillStyle = '#c4bfc0';
+  globeContext.fillStyle = globeColors.grid;
   for (const point of gridPoints) {
     const [x, y, depth] = project(point);
     if (depth > .02) globeContext.fillRect(x, y, .85, .85);
   }
-  globeContext.fillStyle = '#363232';
+  globeContext.fillStyle = globeColors.land;
   for (const point of landPoints) {
     const [x, y, depth] = project(point);
     if (depth > .015) {
@@ -120,8 +126,8 @@ function drawGlobe(longitude) {
   }
   const [x, y, depth] = project(kampala);
   if (depth > .08) {
-    globeContext.strokeStyle = '#8e523a';
-    globeContext.fillStyle = '#8e523a';
+    globeContext.strokeStyle = globeColors.marker;
+    globeContext.fillStyle = globeColors.marker;
     globeContext.beginPath();
     globeContext.arc(x, y, 5.1, 0, Math.PI * 2);
     globeContext.stroke();
@@ -141,6 +147,13 @@ function animateGlobe(now) {
 }
 
 function syncGlobe() {
+  const theme = getComputedStyle(document.body);
+  globeColors = {
+    outline: theme.getPropertyValue('--muted').trim(),
+    grid: theme.getPropertyValue('--line').trim(),
+    land: theme.getPropertyValue('--ink').trim(),
+    marker: theme.getPropertyValue('--accent').trim(),
+  };
   if (globeFrame) cancelAnimationFrame(globeFrame);
   globeFrame = undefined;
   drawGlobe(28 * degrees);
@@ -151,4 +164,5 @@ if (globeContext) {
   syncGlobe();
   homeReducedMotion.addEventListener('change', syncGlobe);
   document.addEventListener('visibilitychange', syncGlobe);
+  new MutationObserver(syncGlobe).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 }
