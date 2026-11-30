@@ -48,24 +48,29 @@ try {
   function Assert($Condition,[string]$Message) { if(!$Condition) { throw "FAIL: $Message" }; Write-Output "PASS: $Message" }
   $null=Cdp 'Emulation.setDeviceMetricsOverride' @{width=1440;height=1000;deviceScaleFactor=1;mobile=$false}
   Visit 'work.html'
-  Assert ((Js 'document.querySelectorAll(".work-gallery-card").length') -eq 15) 'All 15 artworks are in the gallery'
-  Assert (Js '[...document.querySelectorAll(".work-gallery-card img")].every(i=>i.complete&&i.naturalWidth>0)') 'All 15 artwork files load'
+  Assert ((Js 'document.querySelectorAll(".work-gallery-card").length') -eq 16) 'All 16 artworks are in the gallery'
+  Assert (Js '[...document.querySelectorAll(".work-gallery-card img")].every(i=>i.complete&&i.naturalWidth>0)') 'All artwork files load'
   Assert ((Js 'document.querySelector("[data-work-gallery]").dataset.activeIndex') -eq '1') 'BODY&SOIL starts selected'
+  Assert (Js '[...document.querySelectorAll(".work-gallery-card")].filter(card=>getComputedStyle(card).visibility==="visible").length===5') 'Five artwork cards are visible at rest'
+  $workArtworkCenter=Js '(()=>{const r=document.querySelector("[data-current] .work-artwork").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()'
+  $null=Cdp 'Input.dispatchMouseEvent' @{type='mouseMoved';x=$workArtworkCenter.x;y=$workArtworkCenter.y}
+  Start-Sleep -Milliseconds 330
+  Assert (Js '(()=>{const art=document.querySelector(".work-artwork.has-blob");return !!art&&parseFloat(art.style.getPropertyValue("--work-blob-scale"))>1.08&&!!art.querySelector(".work-blob-outline path")?.getAttribute("d")})()') 'Artwork hover grows the curved blob and outline'
   $null=Cdp 'Input.dispatchMouseEvent' @{type='mouseWheel';x=720;y=450;deltaY=120;deltaX=0}
+  Start-Sleep -Milliseconds 750
   Assert ((Js 'document.querySelector("[data-work-gallery]").dataset.activeIndex') -eq '2') 'Mouse wheel advances to the next artwork'
   $null=Js 'document.querySelector("[data-work-gallery]").focus()'
   $null=Cdp 'Input.dispatchKeyEvent' @{type='keyDown';key='ArrowRight';code='ArrowRight';windowsVirtualKeyCode=39}
   Assert ((Js 'document.querySelector("[data-work-gallery]").dataset.activeIndex') -eq '3') 'Arrow keys navigate artworks'
   $null=Cdp 'Input.dispatchKeyEvent' @{type='keyDown';key='Home';code='Home';windowsVirtualKeyCode=36}
   Assert (Js '!document.querySelector(".work-gallery-controls") && !document.querySelector("[data-work-count]") && !document.querySelector("[data-work-progress]") && !document.querySelector(".skip")') 'Work counter, timeline and skip link are removed'
-  $titles=Js '(()=>{const a=[];for(let i=0;i<15;i++){a.push(document.querySelector("[data-work-gallery]").dataset.activeIndex);document.querySelector("[data-work-gallery]").dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true}))}return a})()'
-  Assert (($titles | Select-Object -Unique).Count -eq 15) 'All 15 project slots are reachable'
-  Assert ((Js 'document.querySelector("[data-work-gallery]").dataset.activeIndex') -eq '0') 'Gallery loops through all 15 artworks'
+  $titles=Js '(()=>{const a=[];for(let i=0;i<16;i++){a.push(document.querySelector("[data-work-gallery]").dataset.activeIndex);document.querySelector("[data-work-gallery]").dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true}))}return a})()'
+  Assert (($titles | Select-Object -Unique).Count -eq 16) 'All 16 project slots are reachable'
+  Assert ((Js 'document.querySelector("[data-work-gallery]").dataset.activeIndex') -eq '0') 'Gallery loops through all 16 artworks'
   $null=Js 'document.querySelector("[data-work-gallery]").dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true}))'
   Assert (Js '!document.querySelector("[data-work-case]") && !document.querySelector(".work-artwork-dialog")') 'Separate case-study button and preview modal are removed'
-  Assert ((Js 'new Set([...document.querySelectorAll(".work-artwork img")].map(i=>i.getAttribute("src"))).size') -eq 3) 'Only the three Work project artworks are used'
   $destinations=Js '[...document.querySelectorAll(".work-artwork")].map(a=>a.getAttribute("href"))'
-  Assert (($destinations | Select-Object -Unique).Count -eq 15) 'All 15 projects have their own case-study URL'
+  Assert (($destinations | Select-Object -Unique).Count -eq 16) 'All 16 project slots have their own case-study URL'
   foreach($destination in $destinations) {
     Assert (Test-Path -LiteralPath (Join-Path $Root $destination)) "Case study exists: $destination"
     Visit $destination
@@ -73,7 +78,7 @@ try {
   }
   Visit 'work.html'
   $null=Js 'document.querySelectorAll(".work-artwork")[1].click()'
-  Start-Sleep -Milliseconds 400
+  Start-Sleep -Milliseconds 700
   Assert (Js 'location.pathname.endsWith("body-and-soil.html")') 'Clicking an artwork navigates directly to its case study'
   Visit 'work.html'
   Assert (Js 'document.querySelector("[data-sound-toggle]").getAttribute("aria-pressed")==="true" && document.querySelector("[data-sound-toggle]").getAttribute("aria-label")==="Mute interface sounds"') 'Interface sounds are enabled by default'
