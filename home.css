@@ -1,7 +1,8 @@
 body.page-home {
   --home-right-inset: var(--page-right-inset);
-  --home-portrait-width: min(85svh, clamp(41.25vw, 74svh, 47vw));
-  --home-portrait-center: calc(27.6042vw + var(--home-portrait-width) / 2);
+  --home-portrait-span: min(85svh, clamp(41.25vw, 74svh, 47vw));
+  --home-portrait-width: calc(var(--home-portrait-span) * .95);
+  --home-portrait-center: calc(27.6042vw + var(--home-portrait-span) / 2);
   min-height: 100svh;
   margin: 0;
   padding: 0;
@@ -191,7 +192,7 @@ body.page-home .home-main {
 @media (max-width: 800px) {
   body.page-home {
     --home-right-inset: var(--mobile-location-inset);
-    --home-portrait-width: min(100vw, 68svh);
+    --home-portrait-span: min(100vw, 68svh);
     --home-portrait-center: 50vw;
   }
   body.page-home > .home-header { top: 15px; }
