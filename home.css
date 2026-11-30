@@ -135,7 +135,8 @@ body.page-home .home-main {
 
 .home-portrait-frame {
   position: absolute;
-  top: 12%;
+  /* The original cutout has 40 transparent rows below the portrait. */
+  bottom: calc(-40 * var(--home-portrait-width) / 854);
   left: var(--home-portrait-center);
   width: var(--home-portrait-width);
   aspect-ratio: 854 / 1024;
@@ -194,11 +195,6 @@ body.page-home .home-main {
     --home-portrait-center: 50vw;
   }
   body.page-home > .home-header { top: 15px; }
-
-  .home-portrait-frame {
-    top: auto;
-    bottom: 0;
-  }
 
   .home-name,
   .home-role { top: 19%; }
