@@ -20,10 +20,6 @@ body.page-home > .home-header {
   justify-content: space-between;
 }
 
-.home-header h1 {
-  margin: 0;
-}
-
 .home-header .theme-toggle { position: relative; flex: none; }
 
 .home-menu-toggle,
@@ -114,15 +110,18 @@ body.page-home .home-main {
   height: 100%;
 }
 
-.home-location,
+.home-name,
 .home-role {
   position: absolute;
   margin: 0;
 }
 
-.home-location {
+.home-name {
   top: 52.49%;
   left: var(--audio-inset);
+}
+
+.home-location {
   display: flex;
   align-items: center;
   gap: .65rem;
@@ -148,7 +147,7 @@ body.page-home .home-main {
   right: var(--home-right-inset);
 }
 
-.home-header h1,
+.home-name,
 .home-role { font: 400 clamp(.8125rem, .9375vw, 1.125rem)/1.25 var(--font-body); }
 
 @media (max-width: 800px) {
@@ -163,7 +162,8 @@ body.page-home .home-main {
     transform: translateX(-50%);
   }
 
-  .home-location { top: 19%; gap: .4rem; font-size: 12px; }
+  .home-name { top: 19%; }
+  .home-location { gap: .4rem; font-size: 12px; }
   .home-clock { margin-top: 0; font-size: 12px; font-weight: 500; line-height: 1.35; }
   .home-globe { width: clamp(1.8rem, 7vw, 2.4rem); }
   .home-role { top: 19%; text-align: right; }
