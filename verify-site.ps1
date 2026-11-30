@@ -119,8 +119,8 @@ try {
   }
   Visit 'index.html'
   Assert (Js 'document.querySelector(".home-portrait").naturalWidth===854 && /^EAT \d{2}:\d{2}$/.test(document.querySelector("[data-clock]").textContent)') 'Homepage portrait and live Kampala clock load'
-  Assert (Js '(()=>{const menu=document.querySelector(".home-menu");menu.querySelector("summary").click();return menu.open&&menu.querySelector("a[href=\"work.html\"]").getClientRects().length>0})()') 'Homepage navigation opens from the name'
-  $null=Js 'document.querySelector(".home-menu").open=false'
+  Assert (Js '(()=>{const menu=document.querySelector(".home-menu"),button=document.querySelector(".home-menu-toggle");button.click();return menu.open&&button.getAttribute("aria-expanded")==="true"&&menu.querySelector("a[href=\"work.html\"]").getClientRects().length>0})()') 'Homepage navigation opens from the right corner'
+  $null=Js 'document.querySelector(".home-menu").close()'
   $shot=Cdp 'Page.captureScreenshot' @{format='png';captureBeyondViewport=$false}
   [IO.File]::WriteAllBytes((Join-Path $Root 'mobile-header-preview.png'),[Convert]::FromBase64String($shot.data))
   $null=Cdp 'Emulation.setTouchEmulationEnabled' @{enabled=$true;maxTouchPoints=1}

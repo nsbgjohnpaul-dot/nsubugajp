@@ -10,25 +10,37 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="home.css">
   <script src="script.js" defer></script>
+  <script src="home-effects.js" defer></script>
 </head>
 <body class="page-home">
   <a class="skip" href="#main">Skip to content</a>
   <header class="home-header">
-    <details class="home-menu">
-      <summary><h1>Nsubuga John Paul</h1></summary>
+    <h1>Nsubuga John Paul</h1>
+    <button class="home-menu-toggle" type="button" aria-controls="home-menu" aria-expanded="false">Menu</button>
+    <dialog class="home-menu" id="home-menu" aria-labelledby="home-menu-title">
+      <div class="home-menu-heading">
+        <h2 id="home-menu-title">Menu</h2>
+        <form method="dialog"><button type="submit" aria-label="Close menu">Close</button></form>
+      </div>
       <nav aria-label="Main navigation">
         <a href="work.html">Work</a>
         <a href="about.html">About</a>
         <a href="idea-box.html">Idea Box</a>
         <a href="contact.html">Contact</a>
       </nav>
-    </details>
+    </dialog>
   </header>
   <main id="main" class="home-main">
-    <img class="home-portrait" src="assets/home-professional-portrait.png" width="854" height="1024" fetchpriority="high" alt="Black-and-white portrait of Nsubuga John Paul">
+    <div class="home-portrait-frame">
+      <img class="home-portrait" src="assets/home-professional-portrait.png" width="854" height="1024" fetchpriority="high" alt="Black-and-white portrait of Nsubuga John Paul">
+      <canvas class="home-portrait-glyphs" aria-hidden="true" hidden></canvas>
+    </div>
     <div class="home-location">
-      <p>Working Globally</p>
-      <time class="home-clock" data-clock>EAT</time>
+      <canvas class="home-globe" width="112" height="112" aria-hidden="true"></canvas>
+      <div>
+        <p>Working Globally</p>
+        <time class="home-clock" data-clock>EAT</time>
+      </div>
     </div>
     <p class="home-role">Independent designer</p>
   </main>

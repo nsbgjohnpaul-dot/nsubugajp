@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("assets/dm-mono-medium.ttf") format("truetype");
+}
+
 body.page-home {
   --paper: #fff;
   --ink: #0d0d0d;
@@ -11,38 +19,62 @@ body.page-home {
 
 body.page-home::before { display: none; }
 
-.home-header {
+body.page-home > .home-header {
   position: absolute;
   z-index: 2;
+  inset-inline: 6%;
   top: 7%;
-  left: 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.home-menu summary {
-  list-style: none;
-  cursor: pointer;
-}
-
-.home-menu summary::-webkit-details-marker { display: none; }
-
-.home-menu h1 {
+.home-header h1 {
   margin: 0;
   font: 700 clamp(.875rem, .8333vw, 1rem)/1.25 "Mozilla Headline", Arial, sans-serif;
 }
 
-.home-menu nav {
-  position: absolute;
-  top: calc(100% + .5rem);
-  left: -.75rem;
-  display: grid;
-  gap: .15rem;
-  min-width: 8rem;
-  padding: .5rem .75rem;
-  border: 1px solid #ddd;
+.home-menu-toggle,
+.home-menu button {
+  padding: .55rem .9rem;
+  border: 1px solid #b8b4b4;
+  border-radius: 999px;
   background: var(--paper);
+  color: var(--ink);
+  font: 600 .875rem/1.2 "Mozilla Text", Arial, sans-serif;
+  cursor: pointer;
 }
 
-.home-menu a { padding-block: .25rem; color: inherit; }
+.home-menu {
+  position: fixed;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  width: min(26rem, 88vw);
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border: 0;
+  border-inline-start: 1px solid #dedbdb;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.home-menu::backdrop { background: rgb(13 13 13 / .18); }
+.home-menu-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.home-menu-heading h2 { margin: 0; font-size: .875rem; }
+
+.home-menu nav {
+  display: grid;
+  margin-block-start: 3rem;
+}
+
+.home-menu a {
+  padding-block: .6rem;
+  border-block-end: 1px solid #dedbdb;
+  color: inherit;
+  font: 700 clamp(1.4rem, 4vw, 2.5rem)/1.2 "Mozilla Headline", Arial, sans-serif;
+}
 
 body.page-home .home-main {
   position: relative;
@@ -53,14 +85,23 @@ body.page-home .home-main {
   overflow: hidden;
 }
 
-.home-portrait {
+.home-portrait-frame {
   position: absolute;
   top: 12%;
   left: 27.6042%;
-  width: min(41.25vw, 85svh);
-  height: auto;
-  max-width: none;
+  width: min(85svh, clamp(41.25vw, 74svh, 47vw));
+  aspect-ratio: 854 / 1024;
 }
+
+.home-portrait,
+.home-portrait-glyphs {
+  width: 100%;
+  height: 100%;
+}
+
+.home-portrait { display: block; }
+.home-portrait-glyphs { position: absolute; inset: 0; pointer-events: none; }
+.home-portrait-frame[data-glyphs-ready] .home-portrait { opacity: 0; }
 
 .home-location,
 .home-role {
@@ -73,6 +114,15 @@ body.page-home .home-main {
   left: 12.1875%;
   font-size: clamp(.75rem, .78125vw, .9375rem);
   font-weight: 600;
+}
+
+.home-globe {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + .65rem);
+  width: clamp(2.5rem, 4.4vw, 4.5rem);
+  height: auto;
+  transform: translateY(-50%);
 }
 
 .home-location p { margin: 0 0 .55rem; }
@@ -91,9 +141,9 @@ body.page-home .home-main {
 }
 
 @media (max-width: 800px) {
-  .home-header { top: 6%; }
+  body.page-home > .home-header { top: 6%; }
 
-  .home-portrait {
+  .home-portrait-frame {
     top: auto;
     bottom: 0;
     left: 50%;
@@ -101,6 +151,7 @@ body.page-home .home-main {
     transform: translateX(-50%);
   }
 
-  .home-location { top: 19%; left: 6%; }
+  .home-location { top: 19%; left: 6%; display: flex; align-items: center; gap: .4rem; }
+  .home-globe { position: static; transform: none; width: clamp(1.8rem, 7vw, 2.4rem); }
   .home-role { top: 19%; left: auto; right: 6%; text-align: right; }
 }
