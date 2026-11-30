@@ -137,7 +137,6 @@ try {
   Assert (Js 'document.querySelector(".contact-letter").action === "mailto:hello@nsubugajp.com" && document.querySelector(".contact-message").required') 'Contact letter opens an email draft and requires a message'
   $allPages=Get-ChildItem -LiteralPath $Root -Filter '*.html' -File
   foreach($localPage in $allPages) {
-    if ($localPage.Name -eq 'index.html') { continue }
     $markup=[IO.File]::ReadAllText($localPage.FullName)
     Assert ($markup.Contains('src="about-background.js"') -and $markup.Contains('src="about-interaction.js"') -and $markup.Contains('href="about-motion.css"')) "Shared background assets included: $($localPage.Name)"
   }
