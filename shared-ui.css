@@ -1,4 +1,5 @@
 /* Shared navigation and audio controls: identical anchors on every page. */
+:root { --project-title-size: min(3.75rem, 3.65vw, 5.4svh); --audio-inset: 5.4166667vw; }
 body[class] { --header-space:clamp(8.5rem,17svh,11rem); --footer-baseline:7svh; --header-email-size:clamp(10px,.7291667vw,14px); --location-inset:47.5520833vw; --page-right-inset:5.4166667vw; padding-top:var(--header-space); }
 body.page-about { --header-space:10.78125vw; }
 body.page-idea { --header-space:8.4895833vw; }
@@ -11,7 +12,7 @@ body.page-case { --header-space:clamp(9rem,10vw,12rem); }
 }
 body[class] > header.site-header.wrap { position:fixed; z-index:20; inset:0 0 auto; display:block; width:100%; max-width:none; height:145px; min-height:0; max-height:none; padding:0; margin:0; flex:none; pointer-events:none; }
 body[class] > .site-header > * { pointer-events:auto; }
-body[class] > .site-header .audio-indicator { position:absolute; left:5.4166667vw; top:clamp(1.75rem,2.8645833vw,3.4375rem); display:flex; align-items:center; gap:5px; padding:0; border:0; width:auto; text-align:left; font:600 clamp(10px,.7291667vw,14px)/23px var(--font-body); color:var(--muted); background:none; cursor:pointer; }
+body[class] > .site-header .audio-indicator { position:absolute; left:var(--audio-inset); top:clamp(1.75rem,2.8645833vw,3.4375rem); display:flex; align-items:center; gap:5px; padding:0; border:0; width:auto; text-align:left; font:600 clamp(10px,.7291667vw,14px)/23px var(--font-body); color:var(--muted); background:none; cursor:pointer; }
 body[class] > .site-header .audio-indicator > .audio-label { width:auto; margin-right:0; }
 body[class] > .site-header .audio-reference-control { width:8px; height:9px; object-fit:contain; margin-right:4px; }
 body[class] > .site-header .audio-reference-wave { width:34px; height:9px; object-fit:contain; }
@@ -37,7 +38,7 @@ body[class] > .site-header .header-inquiry {
   white-space:nowrap;
 }
 body[class] > .site-header .header-inquiry a { font-weight:600; text-decoration:underline; }
-body.page-idea > footer .footer-email {
+body:is(.page-idea, .page-work) > footer .footer-email {
   position:fixed;
   inset:auto auto var(--footer-baseline) var(--location-inset);
 }
@@ -50,6 +51,7 @@ body[class] > footer .frame-copyright { position:fixed; right:5vw; bottom:var(--
 body.page-about .about-main .approach-link { position:fixed; z-index:6; inset:auto auto var(--footer-baseline) 6.0416667vw; margin:0; padding:0; width:max-content; font:700 clamp(12px,.78125vw,15px)/1.25 var(--font-body); }
 body.page-work .work-main { margin-bottom:10svh; }
 @media (max-width:800px) {
+  :root { --project-title-size: clamp(1.75rem, 7.5vw, 2.5rem); }
   body[class] { --header-space:145px; --footer-baseline:24px; --header-email-size:10px; --page-right-inset:var(--gutter); --mobile-location-inset:6.1538462vw; }
   body[class] > header.site-header.wrap { height:132px; }
   body[class] > .site-header .audio-indicator { left:var(--gutter); top:18px; font-size:11px; }
@@ -59,7 +61,7 @@ body.page-work .work-main { margin-bottom:10svh; }
   body[class] > .site-header .menu-label { margin:0 4px 0 0; font-size:11px; }
   body[class] > .site-header nav a { display:inline-block; height:auto; margin:0; line-height:23px; }
   body[class] > .site-header nav a[aria-current] { padding-left:12px; }
-  body.page-idea > footer .footer-email { inset-inline:auto var(--mobile-location-inset); }
+  body:is(.page-idea, .page-work) > footer .footer-email { inset-inline:auto var(--mobile-location-inset); }
   body[class] > .site-header .header-inquiry { display:none; }
   body[class]:not(.page-case) > footer { left:var(--gutter); }
   body.page-about .about-main .approach-link { position:static; margin:0; }
@@ -102,6 +104,9 @@ body[class] > .about-background-stage {
   pointer-events:none;
   overflow:hidden;
 }
+body.page-idea { isolation:isolate; }
+body.page-idea > .idea-main { position:relative; z-index:1; }
+body.page-idea > .about-background-stage { contain: layout paint; }
 .about-background-layout { position:absolute; top:0; left:0; width:1822.25px; height:1689.05px; transform-origin:top left; }
 .about-character-field { position:absolute; inset:0; color:rgba(192,192,192,.5); font-family:'DM Mono',monospace; font-weight:500; }
 .about-character-field span { position:absolute; display:block; text-align:center; transform:translate(-50%,-50%) scale(var(--glyph-scale-x, 1), var(--glyph-scale-y, 1)); }
@@ -117,7 +122,8 @@ body.page-case .case-copy, body.page-case .case-section-copy, body.page-case .ct
 /* Mobile header from Figma node 179:72, designed at 390px wide. */
 @media (max-width:800px) {
   body[class] > header.site-header.wrap { height:100px; }
-  body[class] > .site-header .audio-indicator { left:7.4358974vw; top:15px; gap:4px; font-size:10px; line-height:23px; }
+  :root { --audio-inset: 7.4358974vw; }
+  body[class] > .site-header .audio-indicator { left:var(--audio-inset); top:15px; gap:4px; font-size:10px; line-height:23px; }
   body[class] > .site-header .audio-indicator > .audio-label { width:28px; }
   body[class] > .site-header nav { left:40.2564103vw; top:15px; display:block; width:max-content; font-size:10px; line-height:23px; }
   body[class] > .site-header .menu-label { display:block; margin:0 0 -8px; font-size:10px; line-height:23px; }
@@ -128,6 +134,18 @@ body.page-case .case-copy, body.page-case .case-section-copy, body.page-case .ct
   body[class] > .site-header .clock { position:static; margin:0; font-size:12px; font-weight:500; line-height:1.35; color:var(--muted); }
 }
 body[class] > header.site-header.wrap { width:100vw; }
+@media (min-width:801px) {
+  body.page-body-and-soil > header.site-header.wrap { width:100%; }
+  body.page-case.page-body-and-soil .case-main {
+    --case-left-inset:5.4166667vw;
+    padding-inline:var(--case-left-inset) var(--page-right-inset);
+  }
+  .page-body-and-soil .case-overview-wide {
+    /* Measure the toggle position across the header, including the case study's side insets. */
+    --case-copy-track:calc((100% + var(--case-left-inset) + var(--page-right-inset)) * var(--theme-toggle-position) - var(--case-left-inset) - 1.5%);
+    grid-template-columns:minmax(0,var(--case-copy-track)) minmax(0,1fr);
+  }
+}
 /* End mobile About directly after the portrait. */
 @media (max-width:800px) {
   body.page-about { padding-bottom:0; }

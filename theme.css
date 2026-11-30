@@ -1,6 +1,6 @@
 body[class] {
   color-scheme:light;
-  --paper:#d6d6d5;
+  --paper:#fff;
   --surface:#fdfcfb;
   --ink:#1e1e1e;
   --muted:#1e1e1eb3;
@@ -11,7 +11,7 @@ body[class] {
 
 body[class].theme-dark {
   color-scheme:dark;
-  --paper:#1e1e1e;
+  --paper:#131313;
   --surface:#262626;
   --ink:#d4d4d4;
   --muted:#d4d4d4a6;
@@ -38,7 +38,7 @@ body[class].theme-dark ::selection { color:#1e1e1e; }
 /* Theme switch */
 body[class] > .site-header .theme-toggle {
   position:absolute;
-  left:34%;
+  left:calc(100% * var(--theme-toggle-position));
   top:calc(clamp(1.75rem,2.8645833vw,3.4375rem) + 1px);
   transform:translateX(-50%);
   width:48px;
@@ -85,28 +85,23 @@ body.page-home.theme-dark .site-header :is(nav a, .header-location, .header-inqu
 body.page-home.theme-dark .home-meta,
 body.page-home .home-main .home .home-title,
 body.page-about .about-main :is(.about-intro h1, .about-statement .eyebrow, .about-statement h2),
-body.page-idea .idea-board .idea-drop-label,
-body[class] :is(.work-gallery-summary h1, .work-dialog-close, .approach-dialog .process-illustration) {
+body[class] .approach-dialog .process-illustration {
   color:var(--ink);
 }
 
 body[class] > .site-header :is(.menu-label, .clock, .audio-indicator),
 body.page-about .about-details h2,
-body.page-about .about-capabilities .eyebrow,
-body[class] .idea-project .eyebrow {
+body.page-about .about-capabilities .eyebrow {
   color:var(--muted);
 }
 
 body[class] > .site-header .audio-play { background:var(--ink); }
 body[class].theme-dark :is(.audio-reference-control, .audio-reference-wave) { filter:invert(1); }
-body[class] :is(.about-character-field, .idea-character-field) {
+body[class] .about-character-field {
   color:color-mix(in srgb, var(--ink) 24%, transparent);
 }
 
-body.page-idea .idea-board .idea-drop-label { background:var(--surface); }
-body[class] .work-gallery-navigation button { border-color:var(--line); }
 body[class] .work-artwork:focus-visible { outline-color:var(--ink); }
-body[class] .work-artwork-dialog::backdrop { background:color-mix(in srgb, var(--paper) 93%, transparent); }
 
 /* The portrait follows the selected theme. */
 body.page-about .about-main .about-intro .about-portrait {

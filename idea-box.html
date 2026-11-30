@@ -9,14 +9,23 @@
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="idea-box.css">
-  <script src="script.js" defer></script>
+  <link rel="preload" as="image" href="assets/exploration-01.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/exploration-02.webp">
+  <link rel="preload" as="image" href="assets/exploration-05.webp">
   <link rel="stylesheet" href="shared-ui.css">
   <link rel="stylesheet" href="about-motion.css">
   <script src="about-background.js" defer></script>
   <script src="about-interaction.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="idea-cube.js" defer></script>
   <link rel="stylesheet" href="theme.css">
 </head>
 <body class="page-idea">
+  <script>
+    try {
+      document.body.classList.toggle('theme-dark', localStorage.getItem('portfolio-theme') === 'dark');
+    } catch (_) { /* Storage can be unavailable in local previews. */ }
+  </script>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header wrap">
     <button class="audio-indicator" type="button" data-audio-toggle aria-pressed="true" aria-label="Mute click sounds"><span class="audio-label">Audio</span><span class="audio-play" aria-hidden="true" hidden></span><img class="audio-reference-control" src="assets/about-audio-control.svg" alt=""><img class="audio-reference-wave" src="assets/about-audio-wave.svg" alt=""></button>
@@ -38,33 +47,20 @@
     <div class="idea-heading"><p>A collection of visual experiments,<br>brand explorations and things in progress.</p></div>
     <section class="idea-board" aria-label="Visual experiments">
       <div class="idea-cube-stage">
-        <div class="idea-cube">
-          <div class="idea-cube-face idea-cube-face--front">
-            <button class="idea-tile" type="button" data-artwork="01" aria-label="View artwork 01"><img decoding="async" src="assets/exploration-01-thumb.webp" srcset="assets/exploration-01-thumb.webp 413w, assets/exploration-01.webp 1180w" sizes="(max-width: 800px) min(39vw, 25svh, 256px), 420px" alt="Visual exploration 01"></button>
-          </div>
-          <div class="idea-cube-face idea-cube-face--right">
-            <button class="idea-tile" type="button" data-artwork="02" aria-label="View artwork 02"><img decoding="async" src="assets/exploration-02-thumb.webp" srcset="assets/exploration-02-thumb.webp 413w, assets/exploration-02.webp 1180w" sizes="(max-width: 800px) min(39vw, 25svh, 256px), 420px" alt="Visual exploration 02"></button>
-          </div>
-          <div class="idea-cube-face idea-cube-face--back">
-            <button class="idea-tile" type="button" data-artwork="03" aria-label="View artwork 03"><img decoding="async" src="assets/exploration-03-thumb.webp" srcset="assets/exploration-03-thumb.webp 413w, assets/exploration-03.webp 1180w" sizes="(max-width: 800px) min(39vw, 25svh, 256px), 420px" alt="Visual exploration 03"></button>
-          </div>
-          <div class="idea-cube-face idea-cube-face--left">
-            <button class="idea-tile" type="button" data-artwork="04" aria-label="View artwork 04"><img decoding="async" src="assets/exploration-04-thumb.webp" srcset="assets/exploration-04-thumb.webp 413w, assets/exploration-04.webp 1180w" sizes="(max-width: 800px) min(39vw, 25svh, 256px), 420px" alt="Visual exploration 04"></button>
-          </div>
-          <div class="idea-cube-face idea-cube-face--top">
-            <button class="idea-tile" type="button" data-artwork="05" aria-label="View artwork 05"><img decoding="async" src="assets/exploration-05-thumb.webp" srcset="assets/exploration-05-thumb.webp 413w, assets/exploration-05.webp 1180w" sizes="(max-width: 800px) min(39vw, 25svh, 256px), 420px" alt="Visual exploration 05"></button>
-
-          </div>
-          <div class="idea-cube-face idea-cube-face--bottom">
-            <button class="idea-tile" type="button" data-artwork="07" aria-label="View artwork 07"><img decoding="async" src="assets/exploration-07-thumb.webp" srcset="assets/exploration-07-thumb.webp 413w, assets/exploration-07.webp 1180w" sizes="(max-width: 800px) min(39vw, 25svh, 256px), 420px" alt="Visual exploration 07"></button>
-
-          </div>
+        <div class="idea-cube-scene" role="img" aria-label="Three-dimensional puzzle cube with portfolio artwork and beveled clay edges">
+          <div class="idea-cube" aria-hidden="true"></div>
         </div>
       </div>
-      <template class="idea-cube-artworks">
-            <button class="idea-tile" type="button" data-artwork="06" aria-label="View artwork 06"><img decoding="async" src="assets/exploration-06-thumb.webp" srcset="assets/exploration-06-thumb.webp 413w, assets/exploration-06.webp 1180w" sizes="(max-width: 800px) min(39vw, 25svh, 256px), 420px" alt="Visual exploration 06"></button>
-            <button class="idea-tile" type="button" data-artwork="08" aria-label="View artwork 08"><img decoding="async" src="assets/exploration-08-thumb.webp" srcset="assets/exploration-08-thumb.webp 413w, assets/exploration-08.webp 1180w" sizes="(max-width: 800px) min(39vw, 25svh, 256px), 420px" alt="Visual exploration 08"></button>
-            <button class="idea-tile" type="button" data-artwork="09" aria-label="View Kakira Rum"><img decoding="async" src="assets/kakira-rum-cube.webp" width="768" height="768" alt="Kakira Rum cocktail campaign featuring three bottles against cream, orange, and gold panels"></button>
+      <template class="idea-artworks">
+        <img data-artwork="01" src="assets/exploration-01.webp" alt="Visual exploration 01">
+        <img data-artwork="02" src="assets/exploration-02.webp" alt="Visual exploration 02">
+        <img data-artwork="03" src="assets/exploration-03.webp" alt="Visual exploration 03">
+        <img data-artwork="04" src="assets/exploration-04.webp" alt="Visual exploration 04">
+        <img data-artwork="05" src="assets/exploration-05.webp" alt="Visual exploration 05">
+        <img data-artwork="06" src="assets/exploration-06.webp" alt="Visual exploration 06">
+        <img data-artwork="07" src="assets/exploration-07.webp" alt="Visual exploration 07">
+        <img data-artwork="08" src="assets/exploration-08.webp" alt="Visual exploration 08">
+        <img data-artwork="09" src="assets/kakira-rum-cube.webp" width="768" height="768" alt="Kakira Rum cocktail campaign featuring three bottles against cream, orange, and gold panels">
       </template>
     </section>
     <aside class="idea-project" aria-label="Idea Box projects">

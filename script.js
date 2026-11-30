@@ -104,238 +104,71 @@ if (ideaBoard) {
     '09': ['Kakira Rum', 'A social campaign artwork featuring three Kakira Rum bottles.'],
   };
   const projectList = document.querySelector('.idea-project-list');
-  const tiles = ideaBoard.querySelectorAll('.idea-tile');
-  const cube = ideaBoard.querySelector('.idea-cube');
-  const cubeFaces = [...cube.querySelectorAll('.idea-cube-face')];
-  const reducedCubeMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const canAnimateCube = typeof cube.animate === 'function';
-  const canTwistCube = canAnimateCube && typeof cube.getAnimations === 'function' &&
-    typeof DOMMatrix === 'function' && typeof DOMPoint === 'function';
-  // 198 frames at 25 fps, with a layer turn every nine frames.
-  const openingTurns = [
-    [0, 1, 1], [1, 1, 1], [1, 0, -1], [0, -1, 1], [2, 1, -1], [0, 1, -1],
-    [1, -1, 1], [2, -1, 1], [0, 0, -1], [1, 1, -1], [2, 1, 1],
-  ];
-  const referenceTurns = openingTurns.concat([...openingTurns].reverse().map(([axis, layer, direction]) => [axis, layer, -direction]));
-  const turnInterval = 360;
-  const turnLead = 40;
-  const turnDuration = 260;
-  let clearCubeTwist = () => {};
-  let refreshCubeArtwork = () => {};
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  if (canTwistCube) {
-    const puzzle = document.createElement('div');
-    const rotor = document.createElement('div');
-    puzzle.className = 'idea-cube-puzzle';
-    rotor.className = 'idea-cube-rotor';
-    puzzle.setAttribute('aria-hidden', 'true');
-    puzzle.append(rotor);
-    cube.append(puzzle);
-    const pieces = [];
-    const surfaces = [
-      ['front', ([x, y, z]) => [z, x, y]],
-      ['right', ([x, y, z]) => [x, -z, y]],
-      ['back', ([x, y, z]) => [-z, -x, y]],
-      ['left', ([x, y, z]) => [-x, z, y]],
-      ['top', ([x, y, z]) => [-y, x, z]],
-      ['bottom', ([x, y, z]) => [y, x, -z]],
-    ];
-    const stickers = surfaces.map(() => []);
-    const images = surfaces.map(() => null);
-    let lastTurn = -1;
-    let activeTurn;
-
-    function positionPiece(piece) {
-      const [x, y, z] = piece.position;
-      piece.element.style.transform = 'translate3d(calc(var(--piece-step) * ' + x +
-        '), calc(var(--piece-step) * ' + y + '), calc(var(--piece-step) * ' + z + ')) ' +
-        piece.orientation.toString();
-    }
-
-    for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) {
-      const element = document.createElement('div');
-      element.className = 'idea-cube-piece';
-      const origin = [x, y, z];
-      surfaces.forEach(([name, coordinates], faceIndex) => {
-        const face = document.createElement('span');
-        face.className = 'idea-cube-piece-face idea-cube-face--' + name;
-        const [outer, column, row] = coordinates(origin);
-        if (outer === 1) {
-          face.classList.add('idea-cube-sticker');
-          const artwork = document.createElement('img');
-          artwork.alt = '';
-          artwork.decoding = 'async';
-          artwork.style.left = -100 * (column + 1) + '%';
-          artwork.style.top = -100 * (row + 1) + '%';
-          face.append(artwork);
-          stickers[faceIndex].push(artwork);
-        }
-        element.append(face);
-      });
-      const piece = { element, origin, position: origin, orientation: new DOMMatrix() };
-      positionPiece(piece);
-      pieces.push(piece);
-      puzzle.append(element);
-    }
-
-    refreshCubeArtwork = () => {
-      cubeFaces.forEach((face, index) => {
-        const image = face.querySelector('img');
-        if (image === images[index]) return;
-        images[index] = image;
-        for (const sticker of stickers[index]) {
-          sticker.sizes = image.sizes;
-          sticker.srcset = image.srcset;
-          sticker.src = image.src;
-        }
-      });
-    };
-    refreshCubeArtwork();
-
-    function commitTurn(turn) {
-      const [axis, layer, direction] = referenceTurns[turn % referenceTurns.length];
-      const angles = [0, 0, 0];
-      angles[axis] = direction * 90;
-      const matrix = new DOMMatrix().rotate(...angles);
-      for (const piece of pieces) {
-        if (piece.position[axis] !== layer) continue;
-        const point = matrix.transformPoint(new DOMPoint(...piece.position));
-        piece.position = [Math.round(point.x), Math.round(point.y), Math.round(point.z)];
-        piece.orientation = matrix.multiply(piece.orientation);
-        positionPiece(piece);
-        puzzle.append(piece.element);
-      }
-    }
-
-    function finishTurn() {
-      if (!activeTurn) return;
-      const { animation, turn } = activeTurn;
-      activeTurn = undefined;
-      animation.cancel();
-      commitTurn(turn);
-    }
-
-    function resetPuzzle() {
-      if (activeTurn) {
-        activeTurn.animation.cancel();
-        activeTurn = undefined;
-      }
-      for (const piece of pieces) {
-        piece.position = piece.origin;
-        piece.orientation = new DOMMatrix();
-        positionPiece(piece);
-        puzzle.append(piece.element);
-      }
-      lastTurn = -1;
-    }
-
-    clearCubeTwist = () => {
-      cube.removeAttribute('data-puzzle-active');
-      if (lastTurn >= 0) resetPuzzle();
-    };
-
-    function updateCubeTwist() {
-      requestAnimationFrame(updateCubeTwist);
-      if (document.hidden || reducedCubeMotion.matches || cube.contains(document.activeElement) ||
-        cube.hasAttribute('data-selecting')) {
-        clearCubeTwist();
-        return;
-      }
-
-      const rotation = cube.getAnimations().find(animation => animation.animationName === 'idea-cube-rotate');
-      if (!rotation || typeof rotation.currentTime !== 'number') return;
-      cube.toggleAttribute('data-puzzle-active', true);
-      const loopTime = referenceTurns.length * turnInterval;
-      const scale = rotation.effect.getComputedTiming().duration / loopTime;
-      const time = rotation.currentTime / scale;
-      const turn = Math.floor(time / turnInterval);
-      const offset = time - turn * turnInterval - turnLead;
-      if (offset < 0 || turn === lastTurn) return;
-
-      finishTurn();
-      // Each full cycle restores the starting arrangement, including after a skipped frame.
-      if (turn - lastTurn > referenceTurns.length) {
-        resetPuzzle();
-        lastTurn = turn - turn % referenceTurns.length - 1;
-      }
-      for (let missed = lastTurn + 1; missed < turn; missed++) commitTurn(missed);
-      lastTurn = turn;
-      if (offset >= turnDuration) {
-        commitTurn(turn);
-        return;
-      }
-      const [axis, layer, direction] = referenceTurns[turn % referenceTurns.length];
-      for (const piece of pieces) {
-        if (piece.position[axis] === layer) rotor.append(piece.element);
-      }
-      const rotate = angle => 'rotate' + 'XYZ'[axis] + '(' + angle + 'deg)';
-      const animation = rotor.animate([
-        { transform: rotate(0), easing: 'cubic-bezier(.55, 0, .4, 1)' },
-        { transform: rotate(direction * 90) },
-      ], turnDuration * scale);
-      animation.currentTime = offset * scale;
-      activeTurn = { animation, turn };
-      animation.onfinish = finishTurn;
-    }
-
-    requestAnimationFrame(updateCubeTwist);
-  }
-  const spareTiles = [...ideaBoard.querySelector('.idea-cube-artworks').content.querySelectorAll('.idea-tile')]
-    .map(tile => document.adoptNode(tile));
-  for (const tile of [...tiles, ...spareTiles]) {
-    const grid = document.createElement('span');
-    grid.className = 'idea-cube-grid';
-    grid.setAttribute('aria-hidden', 'true');
-    for (let square = 0; square < 9; square++) {
-      grid.append(document.createElement('span'));
-    }
-    tile.append(grid);
-  }
-  const queue = [...spareTiles];
-  const faceAngles = [[0, 0], [0, -90], [0, 180], [0, 90], [-90, 0], [90, 0]];
+  const artworks = [...ideaBoard.querySelector('.idea-artworks').content.querySelectorAll('img')];
   const projectWheel = projectList.closest('aside');
   let wheelCycleStart = 0;
   let wheelCycleHeight = 0;
   let wheelTarget = null;
+  let wheelPosition = 0;
   let wheelFrame = 0;
   let lastWheelFrameTime = 0;
   let wheelRows = [];
-  let wheelUpdateFrame = 0;
+  let measuredWheelHeight = 0;
+  let lastCubeScrollTop;
+  let wheelDrag = null;
+  let suppressWheelClick = false;
   let centeredProject;
-  let selectionAnimation;
-  let resumeTimer;
-  const projectButtons = new Map();
-  let activeProject;
+  let activeArtwork;
+  const artworkButtons = new Map();
 
-  function highlightProject(button) {
-    if (!button || activeProject === button) return;
-    activeProject?.removeAttribute('data-highlighted');
-    button.setAttribute('data-highlighted', '');
-    activeProject = button;
+  function selectProject(id) {
+    for (const button of artworkButtons.get(activeArtwork) || []) {
+      button.removeAttribute('data-highlighted');
+      button.setAttribute('aria-pressed', 'false');
+    }
+    activeArtwork = activeArtwork === id ? undefined : id;
+    for (const button of artworkButtons.get(activeArtwork) || []) {
+      button.setAttribute('data-highlighted', '');
+      button.setAttribute('aria-pressed', 'true');
+    }
   }
 
   function updateProjectWheel() {
     const radius = projectWheel.clientHeight / 2;
     if (!radius) return;
-    let center = projectWheel.scrollTop + radius;
+    const curveRadius = radius * 2.45;
+    const scrollTop = projectWheel.scrollTop;
+    let cubeDelta = scrollTop - (lastCubeScrollTop ?? scrollTop);
+    if (wheelCycleHeight && Math.abs(cubeDelta) > wheelCycleHeight / 2) {
+      cubeDelta -= Math.round(cubeDelta / wheelCycleHeight) * wheelCycleHeight;
+    }
+    let center = scrollTop + radius;
     // Keep a full cycle on either side so recycling never exposes an end.
     if (wheelCycleHeight && (center < wheelCycleStart - wheelCycleHeight ||
-      center >= wheelCycleStart + 2 * wheelCycleHeight)) {
+      center >= wheelCycleStart + 2 * wheelCycleHeight ||
+      scrollTop < radius || scrollTop + 3 * radius > projectWheel.scrollHeight)) {
       const positionInCycle = ((center - wheelCycleStart) % wheelCycleHeight + wheelCycleHeight) % wheelCycleHeight;
       const previousTop = projectWheel.scrollTop;
       projectWheel.scrollTop = wheelCycleStart + positionInCycle - radius;
-      if (wheelTarget !== null) wheelTarget += projectWheel.scrollTop - previousTop;
+      if (wheelTarget !== null) {
+        const shift = projectWheel.scrollTop - previousTop;
+        wheelTarget += shift;
+        wheelPosition += shift;
+      }
       center = projectWheel.scrollTop + radius;
     }
+    lastCubeScrollTop = projectWheel.scrollTop;
     let nearest;
     let nearestDistance = Infinity;
     for (const { item, middle, height } of wheelRows) {
       const distance = middle - center;
       if (Math.abs(distance) > radius + height) continue;
-      const angle = Math.max(-1, Math.min(1, distance / radius)) * .58;
-      const inset = (1 - Math.cos(angle)) * Math.min(radius, projectWheel.clientWidth);
+      const angle = Math.asin(Math.max(-1, Math.min(1, distance / curveRadius)));
+      const inset = (Math.cos(angle) - 1) * curveRadius;
       item.style.setProperty('--wheel-inset', inset + 'px');
-      item.style.setProperty('--wheel-angle', -angle + 'rad');
+      item.style.setProperty('--wheel-angle', angle + 'rad');
       if (Math.abs(distance) < nearestDistance) {
         nearest = item;
         nearestDistance = Math.abs(distance);
@@ -346,143 +179,85 @@ if (ideaBoard) {
       nearest?.setAttribute('data-centered', '');
       centeredProject = nearest;
     }
+    if (cubeDelta) {
+      ideaBoard.dispatchEvent(new CustomEvent('idea-wheel-move', { detail: cubeDelta / (radius * 2) }));
+    }
   }
 
-  if (typeof DOMMatrixReadOnly === 'function') {
-    const faces = [
-      ['front', matrix => matrix.m33],
-      ['right', matrix => matrix.m13],
-      ['back', matrix => -matrix.m33],
-      ['left', matrix => -matrix.m13],
-      ['top', matrix => -matrix.m23],
-      ['bottom', matrix => matrix.m23],
-    ].map(([side, depth]) => ({
-      element: cube.querySelector('.idea-cube-face--' + side),
-      depth,
-      wasVisible: false,
-    }));
-    setInterval(() => {
-      if (document.hidden || cube.contains(document.activeElement)) return;
-      const style = getComputedStyle(cube);
-      if (style.animationPlayState !== 'running' || style.animationName === 'none') return;
-
-      const rotation = new DOMMatrixReadOnly(style.transform);
-      let facingArtwork;
-      let facingDepth = .72;
-      faces.forEach(face => {
-        const depth = face.depth(rotation);
-        if (depth > facingDepth) {
-          facingDepth = depth;
-          facingArtwork = face.element.firstElementChild.dataset.artwork;
-        }
-        if (depth > .35) face.wasVisible = true;
-        if (depth > -.35 || !face.wasVisible || !queue.length) return;
-
-        // Swap only after an outward-facing artwork has turned fully away.
-        const outgoing = face.element.firstElementChild;
-        face.element.replaceChildren(queue.shift());
-        queue.push(outgoing);
-        refreshCubeArtwork();
-        face.wasVisible = false;
-      });
-      highlightProject(projectButtons.get(facingArtwork));
-    }, 120);
-  }
-
-  const allTiles = [...tiles, ...spareTiles].sort((a, b) => a.dataset.artwork.localeCompare(b.dataset.artwork));
   const editions = { '01': 'Smoke Study', '03': 'Label Detail', '05': 'Studio Light', '06': 'Label Study', '07': 'Bottle Study' };
 
-  const wheelTiles = Array.from({ length: Math.max(12, allTiles.length) }, (_, index) => allTiles[index % allTiles.length]);
   const cycleCount = 5;
   const middleCycle = Math.floor(cycleCount / 2);
-  const loopTiles = Array.from({ length: cycleCount }, () => wheelTiles).flat();
-  loopTiles.forEach((tile, index) => {
-    const cycleIndex = index % wheelTiles.length;
-    const isMiddleCycle = Math.floor(index / wheelTiles.length) === middleCycle;
-    const id = tile.dataset.artwork;
-    const [name] = projects[id];
+  const loopArtworks = Array.from({ length: cycleCount }, () => artworks).flat();
+  const wheelItems = document.createDocumentFragment();
+  loopArtworks.forEach((artwork, index) => {
+    const isMiddleCycle = Math.floor(index / artworks.length) === middleCycle;
+    const id = artwork.dataset.artwork;
+    const [name, description] = projects[id];
     const label = editions[id] ? name + ' · ' + editions[id] : name;
     const item = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
+    button.setAttribute('aria-pressed', 'false');
     button.textContent = name;
-    if (!isMiddleCycle || cycleIndex >= allTiles.length) {
+    if (!artworkButtons.has(id)) artworkButtons.set(id, []);
+    artworkButtons.get(id).push(button);
+    if (!isMiddleCycle) {
       item.setAttribute('aria-hidden', 'true');
       button.tabIndex = -1;
     }
     if (editions[id]) {
       const edition = document.createElement('small');
       edition.textContent = editions[id];
-      button.append(' ', edition);
+      button.prepend(edition, ' ');
     }
     item.append(button);
-    projectList.append(item);
-    if (isMiddleCycle && cycleIndex < allTiles.length) projectButtons.set(id, button);
+    wheelItems.append(item);
 
-    function turnToArtwork() {
-      highlightProject(button);
+    button.addEventListener('click', () => {
+      selectProject(id);
       wheelTarget = null;
       projectWheel.scrollTo({
         top: item.offsetTop + (item.offsetHeight - projectWheel.clientHeight) / 2,
-        behavior: reducedCubeMotion.matches ? 'auto' : 'smooth',
+        behavior: reducedMotion.matches ? 'auto' : 'smooth',
       });
-      const from = getComputedStyle(cube).transform;
-      clearTimeout(resumeTimer);
-      selectionAnimation?.cancel();
-
-      clearCubeTwist();
-      let faceIndex = cubeFaces.indexOf(tile.parentElement);
-      if (faceIndex === -1) {
-        const front = cubeFaces[0];
-        queue.splice(queue.indexOf(tile), 1, front.firstElementChild);
-        front.replaceChildren(tile);
-        refreshCubeArtwork();
-        faceIndex = 0;
-      }
-
-      const [x, y] = faceAngles[faceIndex];
-      cube.setAttribute('data-selecting', '');
-      cube.style.setProperty('--cube-x', x + 'deg');
-      cube.style.setProperty('--cube-y', y + 'deg');
-      cube.style.setProperty('--cube-z', '0deg');
-      const to = 'rotateX(' + x + 'deg) rotateY(' + y + 'deg) rotateZ(0deg)';
-      const resumeCube = () => {
-        resumeTimer = setTimeout(() => {
-          selectionAnimation?.cancel();
-          cube.removeAttribute('data-selecting');
-        }, 2200);
-      };
-      if (!canAnimateCube || reducedCubeMotion.matches) {
-        resumeCube();
-        return;
-      }
-      selectionAnimation = cube.animate([{ transform: from }, { transform: to }], {
-        duration: 750,
-        easing: 'ease-in-out',
-        fill: 'forwards',
-      });
-      selectionAnimation.onfinish = resumeCube;
-    }
-
-    if (isMiddleCycle && cycleIndex < allTiles.length) {
-      tile.setAttribute('aria-label', 'View ' + label);
-      tile.addEventListener('pointerenter', () => highlightProject(button));
-      tile.addEventListener('focus', () => highlightProject(button));
-      tile.addEventListener('click', turnToArtwork);
-    }
-    button.addEventListener('click', turnToArtwork);
+      ideaBoard.dispatchEvent(new CustomEvent('idea-artwork-select', {
+        detail: activeArtwork ? { src: artwork.getAttribute('src'), label, description } : null,
+      }));
+    });
   });
+  projectList.append(wheelItems);
 
-  const firstMiddleItem = projectList.children[middleCycle * wheelTiles.length];
-  const firstNextItem = projectList.children[(middleCycle + 1) * wheelTiles.length];
+  const firstMiddleItem = projectList.children[middleCycle * artworks.length];
+  const firstNextItem = projectList.children[(middleCycle + 1) * artworks.length];
+  const openingIndex = matchMedia('(min-width: 801px)').matches ? 5 % artworks.length : 0;
+  const openingItem = projectList.children[middleCycle * artworks.length + openingIndex];
   function measureProjectWheel() {
+    if (!projectWheel.clientHeight) return;
+    const previousAnchor = wheelRows.find(row => row.item === centeredProject);
+    const oldScrollTop = projectWheel.scrollTop;
+    const heightChange = projectWheel.clientHeight - measuredWheelHeight;
+    measuredWheelHeight = projectWheel.clientHeight;
     wheelRows = Array.from(projectList.children, item => {
       const height = item.offsetHeight;
       return { item, height, middle: item.offsetTop + height / 2 };
     });
     wheelCycleStart = firstMiddleItem.offsetTop;
     wheelCycleHeight = firstNextItem.offsetTop - wheelCycleStart;
+    const nextAnchor = wheelRows.find(row => row.item === (centeredProject ?? openingItem));
+    if (nextAnchor) {
+      projectWheel.scrollTop = previousAnchor
+        ? oldScrollTop + nextAnchor.middle - previousAnchor.middle - heightChange / 2
+        : nextAnchor.middle - measuredWheelHeight / 2;
+      if (wheelTarget !== null) {
+        const shift = projectWheel.scrollTop - oldScrollTop;
+        wheelPosition += shift;
+        wheelTarget += shift;
+      }
+    }
+    lastCubeScrollTop = projectWheel.scrollTop;
     updateProjectWheel();
+    projectWheel.setAttribute('data-wheel-ready', '');
   }
 
   function glideProjectWheel(now) {
@@ -490,36 +265,83 @@ if (ideaBoard) {
     if (wheelTarget === null) return;
     const elapsed = lastWheelFrameTime ? Math.min(now - lastWheelFrameTime, 50) : 1000 / 60;
     lastWheelFrameTime = now;
-    const easing = 1 - Math.pow(.8, elapsed / (1000 / 60));
-    const remaining = wheelTarget - projectWheel.scrollTop;
-    projectWheel.scrollTop = Math.abs(remaining) < 4 ? wheelTarget : projectWheel.scrollTop + remaining * easing;
+    const easing = 1 - Math.exp(-elapsed / 105);
+    const remaining = wheelTarget - wheelPosition;
+    const settled = Math.abs(remaining) < .5;
+    const maxStep = projectWheel.clientHeight * .45;
+    wheelPosition = settled ? wheelTarget : wheelPosition + Math.max(-maxStep, Math.min(maxStep, remaining * easing));
+    projectWheel.scrollTop = wheelPosition;
     updateProjectWheel();
-    if (Math.abs(remaining) >= 4) wheelFrame = requestAnimationFrame(glideProjectWheel);
+    if (!settled) wheelFrame = requestAnimationFrame(glideProjectWheel);
     else wheelTarget = null;
   }
 
   projectWheel.addEventListener('wheel', event => {
-    if (event.ctrlKey || reducedCubeMotion.matches || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    if (event.ctrlKey || reducedMotion.matches || wheelDrag?.moved) return;
+    const raw = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+    if (!raw) return;
     event.preventDefault();
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? projectWheel.clientHeight : 1;
-    const delta = Math.max(-projectWheel.clientHeight, Math.min(projectWheel.clientHeight, event.deltaY * unit));
-    wheelTarget = Math.max(0, Math.min(projectWheel.scrollHeight - projectWheel.clientHeight,
-      (wheelTarget ?? projectWheel.scrollTop) + delta));
+    moveProjectWheel(raw * unit);
+  }, { passive: false });
+
+  function moveProjectWheel(pixels) {
+    const delta = Math.max(-projectWheel.clientHeight, Math.min(projectWheel.clientHeight, pixels));
+    if (wheelTarget === null) wheelPosition = projectWheel.scrollTop;
+    wheelTarget = (wheelTarget ?? wheelPosition) + delta;
     if (!wheelFrame) {
       lastWheelFrameTime = 0;
       wheelFrame = requestAnimationFrame(glideProjectWheel);
     }
-  }, { passive: false });
+  }
 
-  const openingIndex = matchMedia('(min-width: 801px)').matches ? Math.floor((wheelTiles.length - 1) / 2) : 0;
-  const openingItem = projectList.children[middleCycle * wheelTiles.length + openingIndex];
-  projectWheel.scrollTop = openingItem.offsetTop + (openingItem.offsetHeight - projectWheel.clientHeight) / 2;
+  projectWheel.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    cancelAnimationFrame(wheelFrame);
+    wheelFrame = 0;
+    wheelTarget = null;
+    if (event.pointerType !== 'mouse') return;
+    suppressWheelClick = false;
+    wheelDrag = { id: event.pointerId, y: event.clientY, time: event.timeStamp, velocity: 0, moved: false };
+  });
+
+  projectWheel.addEventListener('pointermove', event => {
+    if (!wheelDrag || wheelDrag.id !== event.pointerId) return;
+    const delta = wheelDrag.y - event.clientY;
+    if (!wheelDrag.moved && Math.abs(delta) < 6) return;
+    if (!wheelDrag.moved) projectWheel.setPointerCapture(event.pointerId);
+    wheelDrag.moved = true;
+    wheelDrag.velocity = delta / Math.max(event.timeStamp - wheelDrag.time, 8);
+    wheelDrag.y = event.clientY;
+    wheelDrag.time = event.timeStamp;
+    projectWheel.scrollTop += delta;
+    updateProjectWheel();
+  });
+
+  function finishWheelDrag(event) {
+    if (!wheelDrag || wheelDrag.id !== event.pointerId) return;
+    const { moved, time, velocity } = wheelDrag;
+    wheelDrag = null;
+    if (!moved) return;
+    suppressWheelClick = true;
+    if (event.type === 'pointerup' && event.timeStamp - time < 100 && !reducedMotion.matches) {
+      moveProjectWheel(velocity * 180);
+    }
+    setTimeout(() => { suppressWheelClick = false; }, 0);
+  }
+
+  projectWheel.addEventListener('pointerup', finishWheelDrag);
+  projectWheel.addEventListener('pointercancel', finishWheelDrag);
+  projectWheel.addEventListener('lostpointercapture', finishWheelDrag);
+  projectWheel.addEventListener('pointerleave', event => {
+    if (wheelDrag?.id === event.pointerId && !wheelDrag.moved) wheelDrag = null;
+  });
+  projectWheel.addEventListener('click', event => {
+    if (suppressWheelClick) event.stopPropagation();
+  }, true);
+
   projectWheel.addEventListener('scroll', () => {
-    if (wheelFrame || wheelUpdateFrame) return;
-    wheelUpdateFrame = requestAnimationFrame(() => {
-      wheelUpdateFrame = 0;
-      updateProjectWheel();
-    });
+    if (!wheelFrame) updateProjectWheel();
   }, { passive: true });
   if (typeof ResizeObserver === 'function') {
     const wheelResize = new ResizeObserver(measureProjectWheel);
@@ -528,6 +350,8 @@ if (ideaBoard) {
   } else {
     window.addEventListener('resize', measureProjectWheel);
   }
+  document.fonts?.ready.then(measureProjectWheel);
+  reducedMotion.addEventListener('change', measureProjectWheel);
   measureProjectWheel();
 }
 

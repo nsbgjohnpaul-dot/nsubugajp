@@ -1,3 +1,7 @@
+body.page-contact main {
+  padding-block-end: var(--footer-baseline);
+}
+
 .page-contact .contact-card {
   --contact-top-gap: max(0px, calc(22.7539svh - var(--header-space)));
   align-self: start;
@@ -264,6 +268,7 @@
 
   .contact-music-player {
     max-height: none;
+    margin-block-start: auto;
   }
 }
 
