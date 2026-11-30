@@ -90,15 +90,11 @@ body.page-home .home-main {
   aspect-ratio: 854 / 1024;
 }
 
-.home-portrait,
-.home-portrait-glyphs {
+.home-portrait {
+  display: block;
   width: 100%;
   height: 100%;
 }
-
-.home-portrait { display: block; }
-.home-portrait-glyphs { position: absolute; inset: 0; pointer-events: none; }
-.home-portrait-frame[data-glyphs-ready] .home-portrait { opacity: 0; }
 
 .home-location,
 .home-role {
