@@ -91,7 +91,7 @@ for (let lon = -180; lon < 180; lon += 45) {
 }
 const kampala = globePoint(.35, 32.58);
 
-function drawGlobe(longitude) {
+function drawGlobe(longitude, rippleTime) {
   const cos = Math.cos(longitude);
   const sin = Math.sin(longitude);
   const cosTilt = Math.cos(globeTilt);
@@ -126,14 +126,31 @@ function drawGlobe(longitude) {
   }
   const [x, y, depth] = project(kampala);
   if (depth > .08) {
+    globeContext.save();
+    globeContext.beginPath();
+    globeContext.arc(globeMidpoint, globeMidpoint, globeRadius, 0, Math.PI * 2);
+    globeContext.clip();
     globeContext.strokeStyle = globeColors.marker;
     globeContext.fillStyle = globeColors.marker;
-    globeContext.beginPath();
-    globeContext.arc(x, y, 5.1, 0, Math.PI * 2);
-    globeContext.stroke();
+    if (rippleTime === undefined) {
+      globeContext.beginPath();
+      globeContext.arc(x, y, 5.1, 0, Math.PI * 2);
+      globeContext.stroke();
+    } else {
+      const cycle = rippleTime / 1650;
+      for (const offset of [0, .5]) {
+        const progress = (cycle + offset) % 1;
+        globeContext.globalAlpha = .8 * (1 - progress) ** 1.5;
+        globeContext.beginPath();
+        globeContext.arc(x, y, 3.2 + progress * 9, 0, Math.PI * 2);
+        globeContext.stroke();
+      }
+      globeContext.globalAlpha = 1;
+    }
     globeContext.beginPath();
     globeContext.arc(x, y, 2.2, 0, Math.PI * 2);
     globeContext.fill();
+    globeContext.restore();
   }
 }
 
@@ -141,7 +158,7 @@ function animateGlobe(now) {
   if (homeReducedMotion.matches || document.hidden) return;
   if (now - previousGlobeTime >= 33) {
     previousGlobeTime = now;
-    drawGlobe(28 * degrees + now / 8400);
+    drawGlobe(28 * degrees + now / 8400, now);
   }
   globeFrame = requestAnimationFrame(animateGlobe);
 }
