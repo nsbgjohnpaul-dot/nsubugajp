@@ -192,10 +192,6 @@ body.page-idea::before { display:none; }
     inset: 0 0 0 auto;
     width: 46vw;
   }
-
-  .page-idea .idea-project-list button {
-    font-size: clamp(1.75rem, min(4.5vw, 6.6svh), 4.5rem);
-  }
 }
 
 .page-idea .idea-project {
@@ -237,7 +233,7 @@ body.page-idea::before { display:none; }
   padding: .15rem 0;
   background: transparent;
   color: var(--muted);
-  font: 500 clamp(2rem, min(4vw, 6svh), 3.75rem)/.98 var(--font-headline);
+  font: 500 var(--project-title-size)/.98 var(--font-headline);
   letter-spacing: -.045em;
   text-align: right;
   overflow-wrap: anywhere;
@@ -292,7 +288,6 @@ body.page-idea::before { display:none; }
     height: min(25rem, 55svh);
     margin-inline-end: calc(-1 * var(--gutter));
   }
-  .idea-project-list button { font-size: var(--project-title-size); }
 }
 
 @media (min-width: 801px) {

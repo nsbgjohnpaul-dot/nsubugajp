@@ -21,6 +21,10 @@ body.page-contact main {
   color: var(--ink);
 }
 
+.contact-portrait-mount {
+  position: relative;
+}
+
 .contact-stamp {
   aspect-ratio: 4 / 5;
   background: #ffffff;
@@ -33,6 +37,20 @@ body.page-contact main {
   width: 100%;
   height: 100%;
   object-position: center bottom;
+}
+
+.contact-paperclip {
+  position: absolute;
+  z-index: 1;
+  top: -3%;
+  right: 12%;
+  display: block;
+  width: clamp(11px, 7%, 22px);
+  height: auto;
+  fill: none;
+  filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 45%));
+  transform: rotate(-12deg);
+  pointer-events: none;
 }
 
 .contact-letter {
@@ -278,5 +296,5 @@ body.page-contact main {
     gap: .75rem;
   }
 
-  .contact-stamp { width: min(34%, 8rem); }
+  .contact-portrait-mount { width: min(34%, 8rem); }
 }

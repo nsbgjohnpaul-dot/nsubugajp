@@ -38,7 +38,8 @@
   </header>
   <main id="main" class="wrap">
     <section class="contact-card" aria-labelledby="contact-name">
-      <div class="contact-stamp">
+      <div class="contact-portrait-mount">
+        <div class="contact-stamp">
         <svg width="0" height="0" aria-hidden="true" focusable="false">
           <clipPath id="contact-postcard-cutout" clipPathUnits="objectBoundingBox">
             <path transform="scale(0.002939814769 -0.002351851463) translate(-127.55904 -633.54336)" d="
@@ -176,7 +177,16 @@
               Z"/>
           </clipPath>
         </svg>
-        <img src="assets/portrait.webp" alt="Portrait of Nsubuga John Paul">
+          <img src="assets/portrait.webp" alt="Portrait of Nsubuga John Paul">
+        </div>
+        <svg class="contact-paperclip" viewBox="0 0 34 98" aria-hidden="true" focusable="false">
+          <defs>
+            <path id="contact-paperclip-wire" d="M 4 27 V 17 A 13 13 0 0 1 30 17 V 84 A 9.5 9.5 0 0 1 11 84 V 37"/>
+          </defs>
+          <use href="#contact-paperclip-wire" stroke="#4c4c4c" stroke-width="4.5"/>
+          <use href="#contact-paperclip-wire" stroke="#b9b9b9" stroke-width="3.2"/>
+          <use href="#contact-paperclip-wire" x="-.6" y="-.4" stroke="#f7f7f7" stroke-width="1.2"/>
+        </svg>
       </div>
       <form class="contact-letter" action="mailto:hello@nsubugajp.com" method="post" enctype="text/plain">
         <h1 id="contact-name">Nsubuga John Paul</h1>
@@ -205,8 +215,8 @@
       });
     </script>
     <section class="contact-music-player" aria-labelledby="contact-music-title">
-      <h2 id="contact-music-title">Studio Vybz</h2>
-      <a class="contact-music-play" href="https://music.apple.com/ug/playlist/studio-vybz/pl.u-WabZvd3CRr40jYo" aria-label="Play Studio Vybz on Apple Music" aria-haspopup="dialog" aria-controls="contact-music-dialog">
+      <h2 id="contact-music-title">Music</h2>
+      <a class="contact-music-play" href="https://music.apple.com/ug/playlist/studio-vybz/pl.u-WabZvd3CRr40jYo" aria-label="Play music on Apple Music" aria-haspopup="dialog" aria-controls="contact-music-dialog">
         <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 2a1 1 0 0 1 1.5-.87l10 6a1 1 0 0 1 0 1.74l-10 6A1 1 0 0 1 3 14Z"/></svg>
         Play
       </a>
@@ -215,10 +225,10 @@
   </main>
   <dialog id="contact-music-dialog" class="contact-music-dialog" aria-labelledby="contact-music-dialog-title">
     <div class="contact-music-dialog-header">
-      <h2 id="contact-music-dialog-title">Studio Vybz</h2>
+      <h2 id="contact-music-dialog-title">Music</h2>
       <form method="dialog"><button type="submit" autofocus>Close</button></form>
     </div>
-    <iframe title="Studio Vybz playback and current track on Apple Music" allow="autoplay *; encrypted-media *"></iframe>
+    <iframe title="Music playback and current track on Apple Music" allow="autoplay *; encrypted-media *"></iframe>
     <a class="contact-music-app" href="https://music.apple.com/ug/playlist/studio-vybz/pl.u-WabZvd3CRr40jYo" target="_blank" rel="noopener">Open in Apple Music</a>
   </dialog>
   <footer>
