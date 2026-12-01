@@ -84,7 +84,7 @@ body[class] > .site-header :is(nav a, .header-location, .header-inquiry),
 body.page-home.theme-dark .site-header :is(nav a, .header-location, .header-inquiry),
 body.page-home.theme-dark .home-meta,
 body.page-home .home-main .home .home-title,
-body.page-about .about-main :is(.about-intro h1, .about-statement .eyebrow, .about-statement h2),
+body.page-about .about-main :is(.about-statement .eyebrow, .about-statement h2),
 body[class] .approach-dialog .process-illustration {
   color:var(--ink);
 }
