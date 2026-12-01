@@ -226,7 +226,7 @@ body.page-home .home-main {
   text-align: right;
 }
 
-.home-role a { color: inherit; font-size: var(--header-email-size); }
+.home-role a { color: inherit; }
 .home-role a[href^="tel:"] { text-decoration: none; }
 .home-role a[href^="tel:"]:hover { text-decoration: underline; }
 
