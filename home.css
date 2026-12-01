@@ -229,6 +229,7 @@ body.page-home .home-main {
 
 .home-name {
   left: var(--audio-inset);
+  color: #F57C00;
 }
 
 .home-name p,
