@@ -113,14 +113,16 @@ body.page-contact main {
 
 .contact-date,
 .contact-subject input::placeholder,
-.contact-sender input::placeholder {
+.contact-sender input::placeholder,
+.contact-signature::placeholder {
   font-family: var(--font-mono);
   opacity: 1;
 }
 
 .contact-date { color: var(--muted); }
 .contact-subject input::placeholder,
-.contact-sender input::placeholder { color: #FF4500; }
+.contact-sender input::placeholder,
+.contact-signature::placeholder { color: #FF4500; }
 .contact-message {
   display: block;
   width: 100%;

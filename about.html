@@ -58,31 +58,55 @@
       <p class="year">2000</p>
     </div>
   </main>
-  <dialog class="writings-dialog" id="writings" aria-labelledby="writings-title">
-    <header class="writings-heading">
-      <h2 id="writings-title">Writings</h2>
-      <form method="dialog">
-        <button class="writings-close" type="submit" aria-label="Close Writings">×</button>
-      </form>
-    </header>
-    <div class="writings-folder">
-      <div class="writings-tabs" role="tablist" aria-label="Documents">
-        <button type="button" id="writings-letter-tab" role="tab" aria-selected="true" aria-controls="writings-letter">Motivation letter</button>
-        <button type="button" id="writings-cv-tab" role="tab" aria-selected="false" aria-controls="writings-cv" tabindex="-1">CV</button>
-        <button type="button" id="writings-degree-tab" role="tab" aria-selected="false" aria-controls="writings-degree" tabindex="-1">Bachelor’s degree slip</button>
+  <dialog class="writings-dialog" id="writings" aria-label="Writings">
+    <div class="writings-folder" tabindex="0" autofocus aria-label="Folder. Press Enter to open a document or Escape to close.">
+      <div class="writings-book">
+        <div class="writings-board" aria-hidden="true"></div>
+        <div class="writings-cover" aria-hidden="true">
+          <div class="writings-cover-front">
+            <span>R 4 N S 8 A Q 2 W 7 0 D K 6 J 9 3 B F 5 T 1 P V 8 X C 0 E 6 U 4 M 9 H 5 Y G 2 L 7 R S 3 Q 1 W D 8 K 6 N A 4 Z C 0 F 5 M 9 T J 2 V 7 X B 3 E U 1 G H 8 P Y 6 L 4 K N 2 Q 0 W A 9 D R S 3 B E 5 J 1 C H 7 P 4 X M 8 U</span>
+          </div>
+          <div class="writings-cover-back"></div>
+        </div>
       </div>
-      <section class="writings-paper" id="writings-letter" role="tabpanel" aria-labelledby="writings-letter-tab" tabindex="0">
-        <h3>Motivation letter</h3>
-        <p>Document not attached yet.</p>
-      </section>
-      <section class="writings-paper" id="writings-cv" role="tabpanel" aria-labelledby="writings-cv-tab" tabindex="0" hidden>
-        <h3>CV</h3>
-        <p>Document not attached yet.</p>
-      </section>
-      <section class="writings-paper" id="writings-degree" role="tabpanel" aria-labelledby="writings-degree-tab" tabindex="0" hidden>
-        <h3>Bachelor’s degree slip</h3>
-        <p>Document not attached yet.</p>
-      </section>
+      <div class="writings-paper">
+        <section class="writings-document" id="writing-cv" aria-labelledby="writing-cv-title" tabindex="0" hidden>
+          <p class="writings-document-meta">Portfolio documents <span>Sample CV</span></p>
+          <h3 id="writing-cv-title">Curriculum Vitae</h3>
+          <p class="writings-document-summary">Nsubuga John Paul · Independent Designer &amp; Creative Director</p>
+          <h4>Profile</h4>
+          <p>This sample profile introduces a design practice focused on visual identity, editorial design, and digital experiences.</p>
+          <h4>Selected experience</h4>
+          <p><strong>[Project or role] · [Year]</strong><br>Describe the brief, your contribution, and what the work delivered.</p>
+          <h4>Education</h4>
+          <p>[Qualification] · [Institution] · [Year]</p>
+        </section>
+        <section class="writings-document" id="writing-letter" aria-labelledby="writing-letter-title" tabindex="0" hidden>
+          <p class="writings-document-meta">Portfolio documents <span>Sample letter</span></p>
+          <h3 id="writing-letter-title">Motivation Letter</h3>
+          <p class="writings-document-summary">To the selection committee,</p>
+          <p>I am writing to express my interest in [opportunity]. My design practice starts with listening, asking questions, and translating what I learn into clear visual work.</p>
+          <p>Through [project], I explored how research and experimentation can shape a design that feels appropriate to the people using it. I would welcome the chance to bring that approach to [programme or organisation].</p>
+          <p>Thank you for considering my application.</p>
+          <p>Kind regards,<br>Nsubuga John Paul</p>
+        </section>
+        <section class="writings-document" id="writing-degree" aria-labelledby="writing-degree-title" tabindex="0" hidden>
+          <p class="writings-document-meta">Portfolio documents <span>Sample record</span></p>
+          <h3 id="writing-degree-title">Bachelor’s Degree Slip</h3>
+          <p class="writings-document-summary">Placeholder for the academic record.</p>
+          <dl>
+            <dt>Candidate</dt><dd>Nsubuga John Paul</dd>
+            <dt>Institution</dt><dd>[Institution name]</dd>
+            <dt>Qualification</dt><dd>[Degree title]</dd>
+            <dt>Completion date</dt><dd>[Month and year]</dd>
+          </dl>
+        </section>
+      </div>
+      <div class="writings-tabs" role="group" aria-label="Open a document">
+        <button type="button" class="writings-tab" aria-controls="writing-cv">CV</button>
+        <button type="button" class="writings-tab" aria-controls="writing-letter">Motivation Letter</button>
+        <button type="button" class="writings-tab" aria-controls="writing-degree">Degree</button>
+      </div>
     </div>
   </dialog>
 </body>

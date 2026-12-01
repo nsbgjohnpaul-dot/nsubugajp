@@ -85,34 +85,59 @@ document.addEventListener('click', event => {
 const writingsLink = document.querySelector('.about-main .approach-link');
 const writingsDialog = document.querySelector('.writings-dialog');
 if (writingsLink && writingsDialog) {
-  const tabs = [...writingsDialog.querySelectorAll('[role="tab"]')];
-  function selectWriting(tab) {
-    tabs.forEach(item => {
-      const selected = item === tab;
-      item.setAttribute('aria-selected', String(selected));
-      item.tabIndex = selected ? 0 : -1;
-      document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+  const folder = writingsDialog.querySelector('.writings-folder');
+  const tabs = [...folder.querySelectorAll('.writings-tab')];
+  const documents = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+  const paper = folder.querySelector('.writings-paper');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let page = 0;
+  let paperAnimation;
+
+  function showWriting(position) {
+    const previousPage = page;
+    page = Math.max(0, Math.min(documents.length, position));
+    folder.toggleAttribute('data-open', page > 0);
+    documents.forEach((documentPage, index) => { documentPage.hidden = index !== page - 1; });
+    tabs.forEach((tab, index) => {
+      if (index === page - 1) tab.setAttribute('aria-current', 'true');
+      else tab.removeAttribute('aria-current');
     });
+    if (page === previousPage) return;
+    paperAnimation?.cancel();
+    if (page) paper.scrollTop = 0;
+    if (page && previousPage && !reducedMotion.matches) {
+      paperAnimation = paper.animate(
+        [{ transform: 'var(--paper-stowed)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 750, easing: 'cubic-bezier(.22, .75, .22, 1)' }
+      );
+    }
   }
 
+  function turnPage() {
+    showWriting(page === documents.length ? 0 : page + 1);
+  }
+
+  folder.querySelector('.writings-cover').addEventListener('click', turnPage);
   tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => selectWriting(tab));
-    tab.addEventListener('keydown', event => {
-      const positions = {
-        ArrowLeft: index - 1, ArrowUp: index - 1,
-        ArrowRight: index + 1, ArrowDown: index + 1,
-        Home: 0, End: tabs.length - 1,
-      };
-      if (!(event.key in positions)) return;
+    tab.addEventListener('click', () => showWriting(index + 1));
+  });
+  writingsDialog.addEventListener('click', event => {
+    if (event.target === writingsDialog) writingsDialog.close();
+  });
+  writingsDialog.addEventListener('keydown', event => {
+    if (event.target !== folder) return;
+    if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      const next = tabs[(positions[event.key] + tabs.length) % tabs.length];
-      selectWriting(next);
-      next.focus();
-    });
+      turnPage();
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      showWriting(page + (event.key === 'ArrowRight' ? 1 : -1));
+    }
   });
 
   writingsLink.addEventListener('click', event => {
     event.preventDefault();
+    showWriting(0);
     writingsDialog.showModal();
   });
   if (['#writings', '#approach'].includes(location.hash)) writingsDialog.showModal();
