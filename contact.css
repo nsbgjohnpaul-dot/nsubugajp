@@ -136,6 +136,12 @@ body.page-contact main {
 }
 
 .contact-signoff { margin-top: clamp(8px, 2.45cqi, 13px); }
+.contact-letter-end { display: flex; align-items: end; gap: .75rem; }
+.contact-letter .contact-signature {
+  flex: 0 1 11rem;
+  width: min(100%, 11rem);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+}
 .contact-send {
   display: block;
   margin: .15rem 0 0 auto;

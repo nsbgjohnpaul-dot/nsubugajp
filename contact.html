@@ -202,15 +202,19 @@
         </label>
         <textarea class="contact-message" name="message" aria-label="Your message" required></textarea>
         <p class="contact-signoff">Regards,</p>
-        <button class="contact-send" type="submit">Send it.</button>
+        <div class="contact-letter-end">
+          <input class="contact-signature" name="signature" autocomplete="name" placeholder="Your name" aria-label="Your name (optional)">
+          <button class="contact-send" type="submit">Send it.</button>
+        </div>
       </form>
     </section>
     <script>
       document.querySelector('.contact-letter').addEventListener('submit', (event) => {
         event.preventDefault();
         const letter = event.currentTarget;
-        const { subject, email, message } = letter.elements;
-        const body = `Dear John Paul,\r\n\r\n${message.value}\r\n\r\nRegards,\r\n${email.value}`;
+        const { subject, email, message, signature } = letter.elements;
+        const signoff = [signature.value.trim(), email.value.trim()].filter(Boolean).join('\r\n');
+        const body = `Dear John Paul,\r\n\r\n${message.value}\r\n\r\nRegards,\r\n${signoff}`;
         window.location.href = `${letter.action}?subject=${encodeURIComponent(subject.value)}&body=${encodeURIComponent(body)}`;
       });
     </script>
