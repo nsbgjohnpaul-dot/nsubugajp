@@ -82,34 +82,40 @@ document.addEventListener('click', event => {
   const control = event.target.closest('a, button, input[type="button"], input[type="submit"], [role="button"]');
   if (control && !control.disabled) playClick();
 });
-// Keep About on one screen while retaining the detailed process content.
-const approachLink = document.querySelector('.about-main .approach-link');
-const processSection = document.querySelector('.about-main .process');
-const approachDialog = document.createElement('dialog');
-if (approachLink && processSection && typeof approachDialog.showModal === 'function') {
-  const dialog = approachDialog;
-  dialog.className = 'approach-dialog';
-  dialog.setAttribute('aria-label', 'Approach and process');
-  const closeButton = document.createElement('button');
-  closeButton.type = 'button';
-  closeButton.className = 'approach-close';
-  closeButton.textContent = '\u00D7';
-  closeButton.setAttribute('aria-label', 'Close');
-  dialog.append(closeButton, processSection);
-  const contactSection = document.querySelector('.about-main > .cta');
-  if (contactSection) dialog.append(contactSection);
-  const approachFooter = document.querySelector('.about-main > .case-footer');
-  if (approachFooter) dialog.append(approachFooter);
-  document.body.append(dialog);
-  approachLink.setAttribute('aria-haspopup', 'dialog');
-  approachLink.addEventListener('click', (event) => {
-    event.preventDefault();
-    dialog.showModal();
+const writingsLink = document.querySelector('.about-main .approach-link');
+const writingsDialog = document.querySelector('.writings-dialog');
+if (writingsLink && writingsDialog) {
+  const tabs = [...writingsDialog.querySelectorAll('[role="tab"]')];
+  function selectWriting(tab) {
+    tabs.forEach(item => {
+      const selected = item === tab;
+      item.setAttribute('aria-selected', String(selected));
+      item.tabIndex = selected ? 0 : -1;
+      document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+    });
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => selectWriting(tab));
+    tab.addEventListener('keydown', event => {
+      const positions = {
+        ArrowLeft: index - 1, ArrowUp: index - 1,
+        ArrowRight: index + 1, ArrowDown: index + 1,
+        Home: 0, End: tabs.length - 1,
+      };
+      if (!(event.key in positions)) return;
+      event.preventDefault();
+      const next = tabs[(positions[event.key] + tabs.length) % tabs.length];
+      selectWriting(next);
+      next.focus();
+    });
   });
-  closeButton.addEventListener('click', () => dialog.close());
-  if (location.hash === '#approach') dialog.showModal();
-} else if (approachLink && processSection) {
-  document.documentElement.classList.add('about-inline-process');
+
+  writingsLink.addEventListener('click', event => {
+    event.preventDefault();
+    writingsDialog.showModal();
+  });
+  if (['#writings', '#approach'].includes(location.hash)) writingsDialog.showModal();
 }
 
 const ideaBoard = document.querySelector('.idea-board');
