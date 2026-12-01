@@ -104,8 +104,8 @@ body[class] .work-artwork:focus-visible { outline-color:var(--ink); }
 
 /* The portrait follows the selected theme. */
 body.page-about .about-main .about-intro .about-portrait {
-  aspect-ratio:1135 / 1386;
-  object-fit:cover;
+  aspect-ratio:auto;
+  object-fit:contain;
   object-position:center bottom;
   filter:grayscale(1);
 }
