@@ -553,7 +553,7 @@ window.addEventListener('storage', (event) => {
       outline: theme.getPropertyValue('--muted').trim(),
       grid: theme.getPropertyValue('--line').trim(),
       land: theme.getPropertyValue('--ink').trim(),
-      marker: theme.getPropertyValue('--accent').trim(),
+      marker: '#FF4500',
     };
     if (globeFrame) cancelAnimationFrame(globeFrame);
     globeFrame = undefined;
