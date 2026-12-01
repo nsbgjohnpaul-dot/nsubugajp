@@ -1,16 +1,38 @@
 const clock = document.querySelector('[data-clock]');
+const contactDate = document.querySelector('.contact-date');
+const kampalaTimeZone = 'Africa/Kampala';
 const clockFormat = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Africa/Kampala',
+  timeZone: kampalaTimeZone,
   hour: '2-digit',
   minute: '2-digit',
   hourCycle: 'h23',
 });
+const contactDateFormat = contactDate && new Intl.DateTimeFormat('en-GB', {
+  timeZone: kampalaTimeZone,
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+const contactDateISO = contactDate && new Intl.DateTimeFormat('en-CA', {
+  timeZone: kampalaTimeZone,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
 
 function updateClock() {
-  const time = clockFormat.format(new Date());
+  const now = new Date();
+  const time = clockFormat.format(now);
   if (clock.dateTime === `${time}+03:00`) return;
   clock.textContent = `EAT ${time}`;
   clock.dateTime = `${time}+03:00`;
+  if (contactDate) {
+    const date = contactDateISO.format(now);
+    if (contactDate.dateTime !== date) {
+      contactDate.dateTime = date;
+      contactDate.textContent = contactDateFormat.format(now);
+    }
+  }
 }
 
 updateClock();
