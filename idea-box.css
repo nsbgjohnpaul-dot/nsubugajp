@@ -242,8 +242,10 @@ body.page-idea::before { display:none; }
   cursor: pointer;
 }
 
+.idea-project-list button:is(:hover, :focus-visible) { color: var(--ink); }
+
 .idea-project-list [data-centered] button,
-.idea-project-list button:is(:hover, :focus-visible, [data-highlighted]) { color: var(--ink); }
+.idea-project-list button[data-highlighted] { color: #FF4500; }
 
 .idea-project-list small {
   display: inline-block;
