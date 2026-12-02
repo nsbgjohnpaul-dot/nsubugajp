@@ -150,6 +150,28 @@ body.page-home > .site-header .header-location .clock { margin-top: -3px; }
   transform: none;
 }
 
+body.page-home > .site-header .home-menu-launch { display: none; }
+
+@media (max-width: 800px) {
+  body.page-home > .site-header .home-menu-toggle { display: none; }
+
+  body.page-home > .site-header .home-menu-launch {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    translate: 12px -10px;
+  }
+
+  .home-menu-launch span {
+    width: 18px;
+    height: 2px;
+    background: currentColor;
+    box-shadow: 0 -5px currentColor, 0 5px currentColor;
+  }
+
+}
+
 @media (prefers-reduced-motion: reduce) {
   body.page-home,
   body.page-home *,
