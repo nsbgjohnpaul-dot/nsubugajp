@@ -28,8 +28,15 @@
     </button>
     <div class="header-location"><p class="location">Working Globally</p><time class="clock" data-clock>EAT</time></div>
     <button class="home-menu-toggle" type="button" aria-haspopup="dialog" aria-controls="home-menu" aria-expanded="false">Menu</button>
-    <a class="home-menu-toggle home-menu-launch" href="menu.html" aria-label="Open menu"><span aria-hidden="true"></span></a>
+    <button class="home-menu-toggle home-menu-launch" type="button" popovertarget="home-mobile-menu" aria-label="Toggle menu"><span aria-hidden="true"></span></button>
   </header>
+  <nav class="home-mobile-menu" id="home-mobile-menu" aria-labelledby="home-mobile-menu-title" popover>
+    <h2 id="home-mobile-menu-title">Menu</h2>
+    <a href="work.html">Work</a>
+    <a href="about.html">About</a>
+    <a href="idea-box.html">Idea Box</a>
+    <a href="contact.html">Contact</a>
+  </nav>
   <dialog class="home-menu" id="home-menu" aria-labelledby="home-menu-title">
     <div class="home-menu-heading">
       <h2 id="home-menu-title">Menu</h2>
