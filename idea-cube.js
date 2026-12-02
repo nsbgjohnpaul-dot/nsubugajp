@@ -4,6 +4,7 @@
   const cube = stage.querySelector('.idea-cube');
   const defaultLabel = scene.getAttribute('aria-label');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const mobileCube = matchMedia('(max-width: 800px)');
   const artworks = document.querySelector('.idea-artworks').content;
   const axes = ['X', 'Y', 'Z'];
   const signs = [-1, 1];
@@ -251,6 +252,61 @@
   let selected = false;
   let presentation;
   const board = stage.closest('.idea-board');
+  let drag;
+  function rotateCube(x, y) {
+    presentation?.cancel();
+    const current = new DOMMatrix(cube.style.transform);
+    cube.style.transform = new DOMMatrix().rotateSelf(x, y).multiplySelf(current).toString();
+  }
+
+  stage.addEventListener('pointerdown', event => {
+    if (!mobileCube.matches || !event.isPrimary || event.button !== 0) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    stage.setPointerCapture(event.pointerId);
+    stage.setAttribute('data-dragging', '');
+  });
+
+  stage.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    rotateCube((drag.y - event.clientY) * .55, (event.clientX - drag.x) * .55);
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+  });
+
+  function finishDrag(event) {
+    if (drag?.id !== event.pointerId) return;
+    drag = undefined;
+    stage.removeAttribute('data-dragging');
+  }
+
+  stage.addEventListener('pointerup', finishDrag);
+  stage.addEventListener('pointercancel', finishDrag);
+  stage.addEventListener('lostpointercapture', finishDrag);
+
+  stage.addEventListener('keydown', event => {
+    if (!mobileCube.matches || event.altKey || event.ctrlKey || event.metaKey) return;
+    const rotation = { ArrowUp: [15, 0], ArrowDown: [-15, 0], ArrowLeft: [0, -15], ArrowRight: [0, 15] }[event.key];
+    if (!rotation) return;
+    event.preventDefault();
+    rotateCube(...rotation);
+  });
+
+  function updateCubeControls() {
+    if (mobileCube.matches) {
+      stage.tabIndex = 0;
+      stage.setAttribute('aria-description', 'Drag or use the arrow keys to rotate the artwork cube.');
+    } else {
+      if (drag && stage.hasPointerCapture(drag.id)) stage.releasePointerCapture(drag.id);
+      drag = undefined;
+      stage.removeAttribute('data-dragging');
+      stage.removeAttribute('tabindex');
+      stage.removeAttribute('aria-description');
+    }
+  }
+
+  mobileCube.addEventListener('change', updateCubeControls);
+  updateCubeControls();
+
   board.addEventListener('idea-wheel-move', ({ detail }) => {
     if (reducedMotion.matches) return;
     if (selected) {

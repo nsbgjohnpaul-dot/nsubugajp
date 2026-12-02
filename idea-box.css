@@ -178,7 +178,11 @@ body.page-idea::before { display:none; }
   .idea-cube-stage {
     width: min(100%, 48svh);
     margin-block-end: var(--cube-shadow-drop);
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
   }
+  .idea-cube-stage[data-dragging] { cursor: grabbing; }
   html:has(> body.page-idea) { overflow-y: auto; }
   .page-idea .idea-project { display: none; }
 }
