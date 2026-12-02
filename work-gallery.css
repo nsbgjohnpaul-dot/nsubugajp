@@ -324,22 +324,32 @@ body.page-work > footer .frame-signature--work {
 
 @media (max-width: 800px) {
   .work-gallery {
-    --work-tile-width: min(62vw, 21svh);
-    --work-card-center: 50%;
+    --work-tile-width: min(83vw, 47svh);
+    background: color-mix(in srgb, var(--paper) 86%, var(--ink));
   }
 
-  .work-gallery-stage {
-    inset-block: 22% 24%;
-    container-type: size;
+  .work-gallery:not([data-filtered]) .work-gallery-card {
+    --work-distance: calc(var(--work-spread) + var(--work-stack));
+    --work-behind: max(0, var(--work-distance));
+    --work-outgoing: max(0, -1 * var(--work-distance));
+    top: calc(57% + var(--work-tile-width) * (.85 * var(--work-outgoing) - .6 * var(--work-behind) / (1.35 + var(--work-behind))));
+    left: 50%;
+    aspect-ratio: 428 / 265;
+    z-index: var(--work-layer, 80);
+    opacity: max(0, 1 - var(--work-outgoing));
+    transform: translate(-50%, -50%) scale(calc((1 + .1 * var(--work-outgoing)) / (1 + .38 * var(--work-behind))));
   }
 
-  .work-gallery-card {
-    --work-stack-step: .28;
-    top: calc(50% - var(--work-diagonal-offset) * 27cqh);
-    left: calc(var(--work-card-center) + var(--work-diagonal-offset) * 29vw);
+  .work-gallery:not([data-filtered]) .work-gallery-card[data-opening] { z-index: 140; }
+  .work-gallery:not([data-filtered]) .work-artwork { filter: none; }
+
+  .work-intro {
+    inset: auto var(--gutter) calc(var(--footer-baseline) + 4.65rem);
+    width: auto;
+    text-align: center;
   }
 
-  .work-intro { top: 17%; }
+  .work-intro h1 { font-size: .9rem; letter-spacing: normal; }
   .work-intro > p { display: none; }
 
   .work-filters {
@@ -358,6 +368,9 @@ body.page-work > footer .frame-signature--work {
   }
 
   .work-creative {
+    position: absolute;
+    inset: auto 0 100%;
+    margin: 0 auto .75rem;
     width: min(70vw, 19rem);
   }
 }

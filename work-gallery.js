@@ -41,6 +41,7 @@
     },
   };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const mobileStack = matchMedia('(max-width: 800px)');
   const clamp = value => Math.max(0, Math.min(cards.length - 1, value));
   const hashIndex = /^#work-(\d+)$/.exec(location.hash);
   let selected = hashIndex ? clamp(Number(hashIndex[1]) - 1) : 1;
@@ -100,7 +101,8 @@
     cards.forEach((card, i) => {
       const distance = ((i - position + cards.length * 1.5) % cards.length + cards.length) % cards.length - cards.length / 2;
       const depth = Math.abs(distance);
-      if (depth >= 7.5) {
+      const visible = mobileStack.matches ? distance > -1 && distance < 5 : depth < 7.5;
+      if (!visible) {
         card.style.setProperty('--work-visibility', 'hidden');
         return;
       }
@@ -309,6 +311,7 @@
   reduceMotion.addEventListener('change', () => {
     render();
   });
+  mobileStack.addEventListener('change', render);
   updateSelection(selected);
   paint();
 })();
