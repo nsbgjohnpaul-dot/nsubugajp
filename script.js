@@ -1,3 +1,38 @@
+const siteHeader = document.querySelector('.site-header');
+if (siteHeader && 'showPopover' in HTMLElement.prototype) {
+  const desktopNav = siteHeader.querySelector(':scope > nav');
+  if (desktopNav) {
+    const menu = document.createElement('nav');
+    menu.className = 'home-mobile-menu';
+    menu.id = 'home-mobile-menu';
+    menu.setAttribute('popover', 'auto');
+    menu.setAttribute('aria-labelledby', 'home-mobile-menu-title');
+
+    const title = document.createElement('h2');
+    title.id = 'home-mobile-menu-title';
+    title.textContent = 'Menu';
+    menu.append(title);
+    for (const [href, label] of [['work.html', 'Work'], ['about.html', 'About'], ['idea-box.html', 'Idea Box'], ['contact.html', 'Contact']]) {
+      const link = desktopNav.querySelector(`a[href="${href}"]`)?.cloneNode() ?? document.createElement('a');
+      link.href = href;
+      link.textContent = label;
+      menu.append(link);
+    }
+
+    const toggle = document.createElement('button');
+    toggle.className = 'home-menu-launch';
+    toggle.type = 'button';
+    toggle.setAttribute('popovertarget', menu.id);
+    toggle.setAttribute('aria-label', 'Toggle menu');
+    const icon = document.createElement('span');
+    icon.setAttribute('aria-hidden', 'true');
+    toggle.append(icon);
+    siteHeader.append(toggle);
+    siteHeader.after(menu);
+  }
+  siteHeader.classList.add('has-mobile-nav');
+}
+
 const clock = document.querySelector('[data-clock]');
 const contactDate = document.querySelector('.contact-date');
 const kampalaTimeZone = 'Africa/Kampala';

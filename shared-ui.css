@@ -153,3 +153,140 @@ body[class] > header.site-header.wrap { width:100vw; }
   body.page-about .about-main { padding-bottom:0; }
   body.page-about .about-main .about-intro img { margin-bottom:0; display:block; }
 }
+
+.site-header .home-menu-launch { display: none; }
+.home-mobile-menu { display: none; }
+
+@media (max-width: 800px) {
+  :root {
+    --home-bar-top: 19px;
+    --home-bar-height: 35px;
+    --home-menu-center: calc(50% - 3px);
+  }
+
+  header.site-header.has-mobile-nav {
+    --mobile-bar-left: var(--gutter);
+    --mobile-bar-right: var(--gutter);
+  }
+
+  body.page-home > header.site-header.has-mobile-nav {
+    --mobile-bar-left: var(--audio-inset);
+    --mobile-bar-right: var(--home-right-inset);
+  }
+
+  body[class] > header.site-header.has-mobile-nav::before {
+    content: '';
+    position: absolute;
+    top: var(--home-bar-top);
+    inset-inline: var(--mobile-bar-left) var(--mobile-bar-right);
+    height: var(--home-bar-height);
+    background: #000;
+    border-radius: 2px;
+  }
+
+  body[class] > header.site-header.has-mobile-nav > :is(nav, .home-menu-toggle:not(.home-menu-launch)) { display: none; }
+
+  body[class] > header.site-header.has-mobile-nav > .header-location {
+    inset: calc(var(--home-bar-top) + var(--home-bar-height) + 4px) auto auto 50%;
+    transform: translateX(-50%);
+    text-align: center;
+  }
+
+  body[class] > header.site-header.has-mobile-nav > .home-menu-launch {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    inset: var(--home-bar-top) auto auto var(--home-menu-center);
+    width: 44px;
+    height: var(--home-bar-height);
+    translate: -50%;
+    color: #fff;
+  }
+
+  .home-menu-launch span {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    translate: 0 -.5px;
+  }
+
+  .home-menu-launch span::before {
+    content: '';
+    width: 100%;
+    height: 10px;
+    border-block: 1px solid currentColor;
+    background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  }
+
+  body[class] > header.site-header.has-mobile-nav .audio-indicator {
+    top: calc(var(--home-bar-top) + (var(--home-bar-height) - 23px) / 2);
+    left: calc(var(--mobile-bar-left) + 13px);
+    color: #fff;
+  }
+
+  body[class] > header.site-header.has-mobile-nav .audio-play { background: #fff; }
+  body[class] > header.site-header.has-mobile-nav :is(.audio-reference-control, .audio-reference-wave) { filter: invert(1); }
+
+  body[class] > header.site-header.has-mobile-nav .theme-toggle {
+    top: calc(var(--home-bar-top) + (var(--home-bar-height) - 22px) / 2);
+    right: calc(var(--mobile-bar-right) + 9px);
+    left: auto;
+    transform: none;
+  }
+
+  body[class] > header.site-header.has-mobile-nav :is(.home-menu-launch, .theme-toggle, .audio-indicator):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
+  }
+
+  .home-mobile-menu:popover-open {
+    position: fixed;
+    inset: calc(var(--home-bar-top) + var(--home-bar-height) + 9px) auto auto var(--home-menu-center);
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    box-sizing: border-box;
+    width: 132px;
+    min-height: 146px;
+    margin: 0;
+    padding: 25px 12px 12px;
+    border: 0;
+    border-radius: 4px;
+    overflow: visible;
+    translate: -50%;
+    background: #000;
+    color: #fff;
+    text-align: center;
+  }
+
+  .home-mobile-menu::before {
+    content: '';
+    position: absolute;
+    inset: auto auto calc(100% - 1px) 50%;
+    width: 20px;
+    height: 11px;
+    translate: -50%;
+    background: #000;
+    clip-path: polygon(25% 0, 75% 0, 100% 100%, 0 100%);
+  }
+
+  .home-mobile-menu h2 {
+    margin: 0 0 9px;
+    color: #b8b5ad;
+    font: 600 10px/1.25 var(--font-body);
+  }
+
+  .home-mobile-menu a {
+    color: inherit;
+    font: 700 9px/11px var(--font-body);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .home-mobile-menu a:is(:hover, :focus-visible) { text-decoration: underline; }
+}
