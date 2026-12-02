@@ -42,6 +42,8 @@
   };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const mobileStack = matchMedia('(max-width: 800px)');
+  const scrollStep = 96;
+  gallery.style.setProperty('--work-scroll-distance', `${scrollStep * (cards.length - 1)}px`);
   const clamp = value => Math.max(0, Math.min(cards.length - 1, value));
   const hashIndex = /^#work-(\d+)$/.exec(location.hash);
   let selected = hashIndex ? clamp(Number(hashIndex[1]) - 1) : 1;
@@ -99,7 +101,8 @@
     if (Math.abs(target - position) < .001) position = target;
     if (followPosition) updateSelection(position);
     cards.forEach((card, i) => {
-      const distance = ((i - position + cards.length * 1.5) % cards.length + cards.length) % cards.length - cards.length / 2;
+      const offset = i - position;
+      const distance = mobileStack.matches ? offset : ((offset + cards.length * 1.5) % cards.length + cards.length) % cards.length - cards.length / 2;
       const depth = Math.abs(distance);
       const visible = mobileStack.matches ? distance > -1 && distance < 5 : depth < 7.5;
       if (!visible) {
@@ -124,6 +127,13 @@
     if (openingAnimation) return;
     clearTimeout(wheelSettleTimer);
     followPosition = false;
+    if (mobileStack.matches) {
+      position = target = clamp(Math.round(index));
+      gallery.scrollTop = target * scrollStep;
+      updateSelection(target);
+      render();
+      return;
+    }
     const destination = Math.round(index);
     const delta = ((destination - target + cards.length * 1.5) % cards.length + cards.length) % cards.length - cards.length / 2;
     target = Math.round(target + delta);
@@ -167,14 +177,28 @@
         });
         followPosition = false;
         position = target = selected;
+        if (mobileStack.matches) gallery.scrollTop = selected * scrollStep;
         render();
       }
     });
   });
   filters.hidden = false;
 
+  gallery.addEventListener('scroll', () => {
+    if (!mobileStack.matches || activeCategory !== 'All' || openingAnimation) return;
+    position = target = clamp(gallery.scrollTop / scrollStep);
+    followPosition = true;
+    render();
+  }, { passive: true });
+
+  gallery.addEventListener('scrollend', () => {
+    if (!mobileStack.matches || activeCategory !== 'All' || openingAnimation) return;
+    const top = Math.round(gallery.scrollTop / scrollStep) * scrollStep;
+    if (top !== gallery.scrollTop) gallery.scrollTo({ top, behavior: reduceMotion.matches ? 'instant' : 'smooth' });
+  });
+
   gallery.addEventListener('wheel', event => {
-    if (event.ctrlKey || openingAnimation || drag || activeCategory !== 'All') return;
+    if (mobileStack.matches || event.ctrlKey || openingAnimation || drag || activeCategory !== 'All') return;
     const raw = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
     if (!raw) return;
@@ -197,7 +221,7 @@
     else if (event.key === ' ' && !event.target.closest('button,a')) { event.preventDefault(); step(event.shiftKey ? -1 : 1); }
   });
   gallery.addEventListener('pointerdown', event => {
-    if (openingAnimation || activeCategory !== 'All' || !event.isPrimary || event.button !== 0 || event.target.closest('.work-filters, .work-highlight-link, .work-highlight-toggle')) return;
+    if (mobileStack.matches || openingAnimation || activeCategory !== 'All' || !event.isPrimary || event.button !== 0 || event.target.closest('.work-filters, .work-highlight-link, .work-highlight-toggle')) return;
 
     suppressClick = false;
     drag = { id:event.pointerId, y:event.clientY, start:position, span:Math.max(stage.clientHeight * .18, 80), lastY:event.clientY, time:event.timeStamp, velocity:0, moved:false };
@@ -311,7 +335,12 @@
   reduceMotion.addEventListener('change', () => {
     render();
   });
-  mobileStack.addEventListener('change', render);
+  mobileStack.addEventListener('change', () => {
+    position = target = selected;
+    if (mobileStack.matches) gallery.scrollTop = selected * scrollStep;
+    render();
+  });
   updateSelection(selected);
+  if (mobileStack.matches) gallery.scrollTop = selected * scrollStep;
   paint();
 })();

@@ -328,6 +328,27 @@ body.page-work > footer .frame-signature--work {
     background: color-mix(in srgb, var(--paper) 86%, var(--ink));
   }
 
+  .work-gallery[data-active-index]:not([data-filtered]) {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+    touch-action: pan-y pinch-zoom;
+    cursor: auto;
+  }
+
+  .work-gallery-frame {
+    position: sticky;
+    top: 0;
+    height: 100%;
+    overflow: clip;
+  }
+
+  .work-gallery[data-active-index]:not([data-filtered])::after {
+    content: '';
+    display: block;
+    height: var(--work-scroll-distance);
+  }
+
   .work-gallery:not([data-filtered]) .work-gallery-card {
     --work-distance: calc(var(--work-spread) + var(--work-stack));
     --work-behind: max(0, var(--work-distance));
