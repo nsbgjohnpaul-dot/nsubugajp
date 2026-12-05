@@ -1,35 +1,47 @@
 const siteHeader = document.querySelector('.site-header');
-if (siteHeader && 'showPopover' in HTMLElement.prototype) {
-  const desktopNav = siteHeader.querySelector(':scope > nav');
-  if (desktopNav) {
-    const menu = document.createElement('nav');
-    menu.className = 'home-mobile-menu';
-    menu.id = 'home-mobile-menu';
-    menu.setAttribute('popover', 'auto');
-    menu.setAttribute('aria-labelledby', 'home-mobile-menu-title');
+const mobileNavSource = siteHeader?.querySelector(':scope > nav') ?? document.querySelector('.home-menu nav');
+if (siteHeader && mobileNavSource && typeof HTMLDialogElement !== 'undefined' && 'showModal' in HTMLDialogElement.prototype) {
+  const menu = document.createElement('dialog');
+  menu.className = 'home-mobile-menu';
+  menu.id = 'home-mobile-menu';
+  menu.setAttribute('aria-labelledby', 'home-mobile-menu-title');
+  menu.innerHTML = `
+    <div class="mobile-menu-heading">
+      <h2 id="home-mobile-menu-title">Menu</h2>
+      <form method="dialog"><button autofocus>Close</button></form>
+    </div>
+    <nav aria-label="Main navigation"></nav>
+  `;
 
-    const title = document.createElement('h2');
-    title.id = 'home-mobile-menu-title';
-    title.textContent = 'Menu';
-    menu.append(title);
-    for (const [href, label] of [['work.html', 'Work'], ['about.html', 'About'], ['idea-box.html', 'Idea Box'], ['contact.html', 'Contact']]) {
-      const link = desktopNav.querySelector(`a[href="${href}"]`)?.cloneNode() ?? document.createElement('a');
-      link.href = href;
-      link.textContent = label;
-      menu.append(link);
-    }
+  const links = menu.querySelector('nav');
+  const home = document.createElement('a');
+  home.href = 'index.html';
+  home.textContent = 'Home';
+  if (document.body.classList.contains('page-home')) home.setAttribute('aria-current', 'page');
+  links.append(home, ...Array.from(mobileNavSource.querySelectorAll('a'), link => link.cloneNode(true)));
 
-    const toggle = document.createElement('button');
-    toggle.className = 'home-menu-launch';
-    toggle.type = 'button';
-    toggle.setAttribute('popovertarget', menu.id);
-    toggle.setAttribute('aria-label', 'Toggle menu');
-    const icon = document.createElement('span');
-    icon.setAttribute('aria-hidden', 'true');
-    toggle.append(icon);
-    siteHeader.append(toggle);
-    siteHeader.after(menu);
-  }
+  const toggle = document.createElement('button');
+  toggle.className = 'home-menu-launch';
+  toggle.type = 'button';
+  toggle.textContent = 'Menu';
+  toggle.setAttribute('aria-haspopup', 'dialog');
+  toggle.setAttribute('aria-controls', menu.id);
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.addEventListener('click', () => {
+    menu.showModal();
+    toggle.setAttribute('aria-expanded', 'true');
+  });
+  menu.addEventListener('close', () => {
+    toggle.setAttribute('aria-expanded', 'false');
+    if (toggle.getClientRects().length) toggle.focus();
+  });
+  const mobileNavigation = matchMedia('(max-width: 800px)');
+  mobileNavigation.addEventListener('change', () => {
+    if (!mobileNavigation.matches && menu.open) menu.close();
+  });
+
+  siteHeader.append(toggle);
+  siteHeader.after(menu);
   siteHeader.classList.add('has-mobile-nav');
 }
 
@@ -205,6 +217,7 @@ if (ideaBoard) {
   let wheelRows = [];
   let measuredWheelHeight = 0;
   let lastCubeScrollTop;
+  let centeringProject = false;
   let wheelDrag = null;
   let suppressWheelClick = false;
   let centeredProject;
@@ -267,12 +280,27 @@ if (ideaBoard) {
       nearest?.setAttribute('data-centered', '');
       centeredProject = nearest;
     }
-    if (cubeDelta) {
-      ideaBoard.dispatchEvent(new CustomEvent('idea-wheel-move', { detail: cubeDelta / (radius * 2) }));
+    if (cubeDelta && !centeringProject) {
+      ideaBoard.dispatchEvent(new CustomEvent('idea-wheel-move', { detail: cubeDelta }));
     }
   }
 
   const editions = { '01': 'Smoke Study', '03': 'Label Detail', '05': 'Studio Light', '06': 'Label Study', '07': 'Bottle Study' };
+
+  function artworkDetail(artwork) {
+    const id = artwork.dataset.artwork;
+    const [name, description] = projects[id];
+    const label = editions[id] ? name + ' · ' + editions[id] : name;
+    return { src: artwork.getAttribute('src'), label, description };
+  }
+
+  let mobileProjectIndex = 0;
+  ideaBoard.addEventListener('idea-artwork-step', ({ detail: direction }) => {
+    mobileProjectIndex = (mobileProjectIndex + direction + artworks.length) % artworks.length;
+    ideaBoard.dispatchEvent(new CustomEvent('idea-artwork-select', {
+      detail: { ...artworkDetail(artworks[mobileProjectIndex]), shuffle: direction !== 0 },
+    }));
+  });
 
   const cycleCount = 5;
   const middleCycle = Math.floor(cycleCount / 2);
@@ -281,8 +309,7 @@ if (ideaBoard) {
   loopArtworks.forEach((artwork, index) => {
     const isMiddleCycle = Math.floor(index / artworks.length) === middleCycle;
     const id = artwork.dataset.artwork;
-    const [name, description] = projects[id];
-    const label = editions[id] ? name + ' · ' + editions[id] : name;
+    const [name] = projects[id];
     const item = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
@@ -305,12 +332,13 @@ if (ideaBoard) {
     button.addEventListener('click', () => {
       selectProject(id);
       wheelTarget = null;
+      centeringProject = true;
       projectWheel.scrollTo({
         top: item.offsetTop + (item.offsetHeight - projectWheel.clientHeight) / 2,
         behavior: reducedMotion.matches ? 'auto' : 'smooth',
       });
       ideaBoard.dispatchEvent(new CustomEvent('idea-artwork-select', {
-        detail: activeArtwork ? { src: artwork.getAttribute('src'), label, description } : null,
+        detail: activeArtwork ? artworkDetail(artwork) : null,
       }));
     });
   });
@@ -364,10 +392,11 @@ if (ideaBoard) {
     else wheelTarget = null;
   }
 
-  projectWheel.addEventListener('wheel', event => {
-    if (event.ctrlKey || reducedMotion.matches || wheelDrag?.moved) return;
+  document.addEventListener('wheel', event => {
+    if (event.ctrlKey || !projectWheel.clientHeight || reducedMotion.matches || wheelDrag?.moved) return;
     const raw = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
     if (!raw) return;
+    centeringProject = false;
     event.preventDefault();
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? projectWheel.clientHeight : 1;
     moveProjectWheel(raw * unit);
@@ -385,6 +414,7 @@ if (ideaBoard) {
 
   projectWheel.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
+    centeringProject = false;
     cancelAnimationFrame(wheelFrame);
     wheelFrame = 0;
     wheelTarget = null;
@@ -431,6 +461,8 @@ if (ideaBoard) {
   projectWheel.addEventListener('scroll', () => {
     if (!wheelFrame) updateProjectWheel();
   }, { passive: true });
+  projectWheel.addEventListener('scrollend', () => { centeringProject = false; });
+  projectWheel.addEventListener('keydown', () => { centeringProject = false; });
   if (typeof ResizeObserver === 'function') {
     const wheelResize = new ResizeObserver(measureProjectWheel);
     wheelResize.observe(projectWheel);

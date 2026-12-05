@@ -16,6 +16,8 @@
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="contact.css">
   <script src="contact-music.js" defer></script>
+  <link rel="stylesheet" href="home-transition.css">
+  <script src="home-transition.js"></script>
 </head>
 <body class="page-contact">
   <a class="skip" href="#main">Skip to content</a>
@@ -188,36 +190,18 @@
           <use href="#contact-paperclip-wire" x="-.6" y="-.4" stroke="#f7f7f7" stroke-width="1.2"/>
         </svg>
       </div>
-      <form class="contact-letter" action="mailto:hello@nsubugajp.com" method="post" enctype="text/plain">
+      <div class="contact-letter">
         <h1 id="contact-name">Nsubuga John Paul</h1>
         <p class="contact-role">Artist, Independent Designer &amp; Creative Director</p>
         <time class="contact-date" datetime="2026-12-01">1 Dec 2026</time>
-        <p class="contact-greeting">Dear John Paul,</p>
-        <label class="contact-field contact-subject">
-          RE: <input name="subject" placeholder="New business, A collaboration or Just a hello.">
-        </label>
-        <p class="contact-field contact-recipient">To: <a href="mailto:hello@nsubugajp.com">hello@nsubugajp.com</a></p>
-        <label class="contact-field contact-sender">
-          From: <input name="email" type="email" autocomplete="email" placeholder="you@xxxxxxx.com">
-        </label>
-        <textarea class="contact-message" name="message" aria-label="Your message" required></textarea>
-        <p class="contact-signoff">Regards,</p>
+        <p class="contact-greeting">Let’s get in touch.</p>
+        <p class="contact-field contact-recipient">Email <a href="mailto:hello@nsubugajp.com">hello@nsubugajp.com</a></p>
+        <p class="contact-message">For new projects, collaborations, or just to say hello, reach me by email.</p>
         <div class="contact-letter-end">
-          <input class="contact-signature" name="signature" autocomplete="name" placeholder="Your name" aria-label="Your name (optional)">
-          <button class="contact-send" type="submit">Send it.</button>
+          <a class="contact-send" href="mailto:hello@nsubugajp.com">Email me</a>
         </div>
-      </form>
+      </div>
     </section>
-    <script>
-      document.querySelector('.contact-letter').addEventListener('submit', (event) => {
-        event.preventDefault();
-        const letter = event.currentTarget;
-        const { subject, email, message, signature } = letter.elements;
-        const signoff = [signature.value.trim(), email.value.trim()].filter(Boolean).join('\r\n');
-        const body = `Dear John Paul,\r\n\r\n${message.value}\r\n\r\nRegards,\r\n${signoff}`;
-        window.location.href = `${letter.action}?subject=${encodeURIComponent(subject.value)}&body=${encodeURIComponent(body)}`;
-      });
-    </script>
     <section class="contact-music-player" aria-labelledby="contact-music-title">
       <h2 id="contact-music-title">Music</h2>
       <a class="contact-music-play" href="https://music.apple.com/ug/playlist/studio-vybz/pl.u-WabZvd3CRr40jYo" aria-label="Play music on Apple Music" aria-haspopup="dialog" aria-controls="contact-music-dialog">

@@ -6,65 +6,46 @@
   <title>Home | Nsubuga John Paul</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script src="script.js" defer></script>
-  <script src="home-effects.js" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Mozilla+Text&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="shared-ui.css">
   <link rel="stylesheet" href="about-motion.css">
+  <link rel="stylesheet" href="home.css">
   <script src="about-background.js" defer></script>
   <script src="about-interaction.js" defer></script>
-  <link rel="stylesheet" href="home.css">
-  <link rel="stylesheet" href="theme.css">
+  <script src="home-darts.js" defer></script>
+  <script src="home-navigation.js" defer></script>
+  <link rel="stylesheet" href="home-transition.css">
 </head>
 <body class="page-home">
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header wrap">
-    <button class="audio-indicator" type="button" data-audio-toggle aria-pressed="true" aria-label="Mute click sounds"><span class="audio-label">Audio</span><span class="audio-play" aria-hidden="true" hidden></span><img class="audio-reference-control" src="assets/about-audio-control.svg" alt=""><img class="audio-reference-wave" src="assets/about-audio-wave.svg" alt=""></button>
-    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
-      <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
-      <svg class="theme-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 2a9 9 0 1 0 7 14A8 8 0 0 1 15 2Z"/><path d="m20 2 .7 2.3L23 5l-2.3.7L20 8l-.7-2.3L17 5l2.3-.7Z"/></svg>
-      <span class="theme-thumb" aria-hidden="true"></span>
-    </button>
-    <div class="header-location"><p class="location">Working Globally</p><time class="clock" data-clock>EAT</time></div>
-    <button class="home-menu-toggle" type="button" aria-haspopup="dialog" aria-controls="home-menu" aria-expanded="false">Menu</button>
-    <button class="home-menu-toggle home-menu-launch" type="button" popovertarget="home-mobile-menu" aria-label="Toggle menu"><span aria-hidden="true"></span></button>
-  </header>
-  <nav class="home-mobile-menu" id="home-mobile-menu" aria-labelledby="home-mobile-menu-title" popover>
-    <h2 id="home-mobile-menu-title">Menu</h2>
-    <a href="work.html">Work</a>
-    <a href="about.html">About</a>
-    <a href="idea-box.html">Idea Box</a>
-    <a href="contact.html">Contact</a>
-  </nav>
-  <dialog class="home-menu" id="home-menu" aria-labelledby="home-menu-title">
-    <div class="home-menu-heading">
-      <h2 id="home-menu-title">Menu</h2>
-      <form method="dialog"><button type="submit" aria-label="Close menu">×</button></form>
+  <a class="home-skip" href="#main">Skip to content</a>
+  <main id="main" class="home-scene" aria-label="Nsubuga John Paul" tabindex="-1">
+    <div class="home-board" aria-hidden="true">
+      <img src="assets/home-outer-red-ring.svg" alt="">
+      <img src="assets/home-outer-ivory-ring.svg" alt="">
+      <img src="assets/home-navy-ring.svg" alt="">
+      <img src="assets/home-inner-ivory-ring.svg" alt="">
+      <img src="assets/home-inner-red-ring.svg" alt="">
+      <img src="assets/home-ivory-bullseye.svg" alt="">
     </div>
-    <nav aria-label="Main navigation">
-      <a href="work.html">Work</a>
-      <a href="about.html">About</a>
-      <a href="idea-box.html">Idea Box</a>
-      <a href="contact.html">Contact</a>
+    <img class="home-portrait" src="assets/home-professional-portrait.png" width="854" height="1024" alt="Portrait of Nsubuga John Paul">
+    <nav class="home-navigation" aria-label="Main navigation">
+      <a class="home-destination home-work" href="work.html">
+        <img src="assets/home-dart-work.png" alt="" data-dart-tip="0.96 0.81 35">
+        <span>Work cards</span>
+      </a>
+      <a class="home-destination home-contact" href="contact.html">
+        <img src="assets/home-dart-contact.png" alt="" data-dart-tip="0.04 0.82 144">
+        <span>Contact</span>
+      </a>
+      <a class="home-destination home-idea" href="idea-box.html">
+        <img src="assets/home-dart-idea.png" alt="" data-dart-tip="0.96 0.33 -18">
+        <span>Idea Cube</span>
+      </a>
+      <a class="home-destination home-about" href="about.html">
+        <img src="assets/home-dart-about.png" alt="" data-dart-tip="0.03 0.41 -171">
+        <span>About JP</span>
+      </a>
     </nav>
-  </dialog>
-  <main id="main" class="wrap home-main">
-    <section class="home">
-      <h1 class="home-portfolio-heading"><a href="work.html"><span>Explore my</span> <span>Port<span class="home-portfolio-split">folio</span></span></a></h1>
-      <div class="home-portrait-frame">
-        <img class="home-portrait" src="assets/home-professional-portrait.png" width="854" height="1024" alt="Portrait of Nsubuga John Paul">
-      </div>
-      <div class="home-name">
-        <p><strong>Nsubuga Johnpaul</strong></p>
-        <p>Independent designer and innovator, since 2024.</p>
-      </div>
-      <div class="home-role">
-        <p>Reach Out</p>
-        <p><a href="mailto:hello@nsubugajp.com">hello@nsubugajp.com</a></p>
-        <p><a href="tel:+256783181650">+256783 181 650</a></p>
-      </div>
-    </section>
   </main>
 </body>
 </html>

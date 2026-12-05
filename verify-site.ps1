@@ -137,7 +137,7 @@ try {
   Assert (Js '!!document.querySelector(".sound-icon")') 'Sound control remains available with reduced motion enabled'
   Visit 'contact.html'
   Assert (Js 'document.querySelector(".contact-stamp img").naturalWidth > 0 && getComputedStyle(document.querySelector(".contact-stamp")).clipPath.includes("#contact-postcard-cutout")') 'Contact portrait uses the postcard cutout'
-  Assert (Js 'document.querySelector(".contact-letter").action === "mailto:hello@nsubugajp.com" && document.querySelector(".contact-message").required') 'Contact letter opens an email draft and requires a message'
+  Assert (Js 'document.querySelector(".contact-letter a.contact-send").getAttribute("href") === "mailto:hello@nsubugajp.com" && !document.querySelector(".contact-letter :is(form, input, textarea)")') 'Contact letter shows a direct email link without form fields'
   $allPages=Get-ChildItem -LiteralPath $Root -Filter '*.html' -File
   foreach($localPage in $allPages) {
     $markup=[IO.File]::ReadAllText($localPage.FullName)

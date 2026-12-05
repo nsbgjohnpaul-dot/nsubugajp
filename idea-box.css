@@ -178,7 +178,7 @@ body.page-idea::before { display:none; }
   .idea-cube-stage {
     width: min(100%, 48svh);
     margin-block-end: var(--cube-shadow-drop);
-    touch-action: none;
+    touch-action: pan-y pinch-zoom;
     cursor: grab;
     user-select: none;
   }

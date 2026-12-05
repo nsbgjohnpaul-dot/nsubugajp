@@ -1,0 +1,30 @@
+.home-transition-cover,
+html.home-transition-enter::before {
+  position: fixed;
+  z-index: 2147483647;
+  pointer-events: none;
+}
+
+.home-transition-cover {
+  inset: 0;
+  background: #e3e3d9;
+}
+
+html.home-transition-enter::before {
+  content: "";
+  left: var(--home-hit-x, 50%);
+  top: var(--home-hit-y, 50%);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 200vmax #e3e3d9;
+  animation: home-transition-reveal 420ms cubic-bezier(.18, .65, .4, 1) both;
+}
+
+@keyframes home-transition-reveal {
+  from { width: 1px; height: 1px; }
+  to { width: 300vmax; height: 300vmax; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.home-transition-enter::before { content: none; }
+}

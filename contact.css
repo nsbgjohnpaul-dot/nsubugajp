@@ -84,49 +84,15 @@ body.page-contact main {
   align-items: center;
   gap: .35em;
   min-height: 30px;
-  background: url("assets/contact-rule-to.svg") left bottom / 100% 1px no-repeat;
 }
 
-.contact-subject { min-height: 25px; }
-.contact-sender { min-height: 31px; }
-.contact-recipient a { text-decoration: none; }
-.contact-recipient a:hover { text-decoration: underline; }
-
-.contact-letter input,
-.contact-message {
-  min-width: 0;
-  border: 0;
-  padding: 0;
-  background-color: transparent;
-  color: inherit;
-  font: inherit;
-}
-
-.contact-letter input { flex: 1; min-height: 22px; }
-.contact-letter :is(input, textarea):focus {
-  outline: none;
-}
-
-.contact-letter :is(input, textarea):focus-visible {
-  background-color: color-mix(in srgb, var(--ink) 6%, transparent);
-}
-
-.contact-date,
-.contact-subject input::placeholder,
-.contact-sender input::placeholder,
-.contact-signature::placeholder {
-  font-family: var(--font-mono);
-  opacity: 1;
-}
-
-.contact-date { color: var(--muted); }
-.contact-subject input::placeholder,
-.contact-sender input::placeholder,
-.contact-signature::placeholder { color: #FF4500; }
+.contact-recipient { flex-wrap: wrap; }
+.contact-recipient a { text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
+.contact-date { color: var(--muted); font-family: var(--font-mono); }
 .contact-message {
   display: block;
   width: 100%;
-  height: 111px;
+  min-height: 111px;
   padding-top: 10px;
   background:
     url("assets/contact-rule-to.svg") left 34px / 100% 1px no-repeat,
@@ -134,16 +100,9 @@ body.page-contact main {
     url("assets/contact-rule-to.svg") left 84px / 100% 1px no-repeat,
     url("assets/contact-rule-to.svg") left bottom / 100% 1px no-repeat;
   line-height: 25px;
-  resize: none;
 }
 
-.contact-signoff { margin-top: clamp(8px, 2.45cqi, 13px); }
-.contact-letter-end { display: flex; align-items: end; gap: .75rem; }
-.contact-letter .contact-signature {
-  flex: 0 1 11rem;
-  width: min(100%, 11rem);
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
-}
+.contact-letter-end { display: flex; margin-top: clamp(8px, 2.45cqi, 13px); }
 .contact-send {
   display: block;
   margin: .15rem 0 0 auto;
@@ -263,7 +222,7 @@ body.page-contact main {
   .contact-date { margin-top: 8px; line-height: 30px; }
   .contact-greeting { margin-bottom: 5px; }
   .contact-message {
-    height: 85px;
+    min-height: 85px;
     padding-top: 4px;
     background-position: left 24px, left 44px, left 64px, left bottom;
     line-height: 20px;
@@ -284,8 +243,7 @@ body.page-contact main {
 
   .contact-letter { padding-inline-start: 0; font-size: 1rem; }
 
-  .contact-field,
-  .contact-letter input { min-height: 2rem; }
+  .contact-field { min-height: 2rem; }
   .page-contact main {
     flex-direction: column;
     gap: 1rem;
