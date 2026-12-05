@@ -188,6 +188,12 @@ body.page-idea::before { display:none; }
 }
 
 @media (min-width: 801px) {
+  .idea-cube-stage {
+    touch-action: pan-y pinch-zoom;
+    cursor: grab;
+    user-select: none;
+  }
+  .idea-cube-stage[data-dragging] { cursor: grabbing; }
   .page-idea .idea-project {
     position: fixed;
     inset: 0 0 0 auto;

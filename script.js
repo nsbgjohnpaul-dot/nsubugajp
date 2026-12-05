@@ -205,6 +205,7 @@ if (ideaBoard) {
   };
   const projectList = document.querySelector('.idea-project-list');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const desktopCube = matchMedia('(min-width: 801px)');
 
   const artworks = [...ideaBoard.querySelector('.idea-artworks').content.querySelectorAll('img')];
   const projectWheel = projectList.closest('aside');
@@ -216,7 +217,6 @@ if (ideaBoard) {
   let lastWheelFrameTime = 0;
   let wheelRows = [];
   let measuredWheelHeight = 0;
-  let lastCubeScrollTop;
   let centeringProject = false;
   let wheelDrag = null;
   let suppressWheelClick = false;
@@ -229,7 +229,7 @@ if (ideaBoard) {
       button.removeAttribute('data-highlighted');
       button.setAttribute('aria-pressed', 'false');
     }
-    activeArtwork = activeArtwork === id ? undefined : id;
+    activeArtwork = id;
     for (const button of artworkButtons.get(activeArtwork) || []) {
       button.setAttribute('data-highlighted', '');
       button.setAttribute('aria-pressed', 'true');
@@ -241,10 +241,6 @@ if (ideaBoard) {
     if (!radius) return;
     const curveRadius = radius * 2.45;
     const scrollTop = projectWheel.scrollTop;
-    let cubeDelta = scrollTop - (lastCubeScrollTop ?? scrollTop);
-    if (wheelCycleHeight && Math.abs(cubeDelta) > wheelCycleHeight / 2) {
-      cubeDelta -= Math.round(cubeDelta / wheelCycleHeight) * wheelCycleHeight;
-    }
     let center = scrollTop + radius;
     // Keep a full cycle on either side so recycling never exposes an end.
     if (wheelCycleHeight && (center < wheelCycleStart - wheelCycleHeight ||
@@ -260,7 +256,6 @@ if (ideaBoard) {
       }
       center = projectWheel.scrollTop + radius;
     }
-    lastCubeScrollTop = projectWheel.scrollTop;
     let nearest;
     let nearestDistance = Infinity;
     for (const { item, middle, height } of wheelRows) {
@@ -280,8 +275,9 @@ if (ideaBoard) {
       nearest?.setAttribute('data-centered', '');
       centeredProject = nearest;
     }
-    if (cubeDelta && !centeringProject) {
-      ideaBoard.dispatchEvent(new CustomEvent('idea-wheel-move', { detail: cubeDelta }));
+    const artwork = artworks.find(image => image.dataset.artwork === nearest?.dataset.artwork);
+    if (desktopCube.matches && artwork && !centeringProject && artwork.dataset.artwork !== activeArtwork) {
+      presentProject(artwork, Boolean(activeArtwork));
     }
   }
 
@@ -294,8 +290,37 @@ if (ideaBoard) {
     return { src: artwork.getAttribute('src'), label, description };
   }
 
+  function presentProject(artwork, shuffle) {
+    selectProject(artwork.dataset.artwork);
+    ideaBoard.dispatchEvent(new CustomEvent('idea-artwork-select', {
+      detail: { ...artworkDetail(artwork), shuffle },
+    }));
+  }
+
+  function centerProject(item, artwork) {
+    centeringProject = true;
+    wheelTarget = null;
+    projectWheel.scrollTo({
+      top: item.offsetTop + (item.offsetHeight - projectWheel.clientHeight) / 2,
+      behavior: reducedMotion.matches ? 'auto' : 'smooth',
+    });
+    if (activeArtwork !== artwork.dataset.artwork) presentProject(artwork, true);
+  }
+
   let mobileProjectIndex = 0;
   ideaBoard.addEventListener('idea-artwork-step', ({ detail: direction }) => {
+    if (desktopCube.matches) {
+      const index = artworks.findIndex(artwork => artwork.dataset.artwork === activeArtwork);
+      const artwork = artworks[(index + direction + artworks.length) % artworks.length];
+      const center = projectWheel.scrollTop + projectWheel.clientHeight / 2;
+      const row = wheelRows.reduce((closest, candidate) => {
+        if (candidate.item.dataset.artwork !== artwork.dataset.artwork) return closest;
+        return !closest || Math.abs(candidate.middle - center) < Math.abs(closest.middle - center)
+          ? candidate : closest;
+      }, undefined);
+      if (row) centerProject(row.item, artwork);
+      return;
+    }
     mobileProjectIndex = (mobileProjectIndex + direction + artworks.length) % artworks.length;
     ideaBoard.dispatchEvent(new CustomEvent('idea-artwork-select', {
       detail: { ...artworkDetail(artworks[mobileProjectIndex]), shuffle: direction !== 0 },
@@ -311,6 +336,7 @@ if (ideaBoard) {
     const id = artwork.dataset.artwork;
     const [name] = projects[id];
     const item = document.createElement('li');
+    item.dataset.artwork = id;
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-pressed', 'false');
@@ -329,24 +355,13 @@ if (ideaBoard) {
     item.append(button);
     wheelItems.append(item);
 
-    button.addEventListener('click', () => {
-      selectProject(id);
-      wheelTarget = null;
-      centeringProject = true;
-      projectWheel.scrollTo({
-        top: item.offsetTop + (item.offsetHeight - projectWheel.clientHeight) / 2,
-        behavior: reducedMotion.matches ? 'auto' : 'smooth',
-      });
-      ideaBoard.dispatchEvent(new CustomEvent('idea-artwork-select', {
-        detail: activeArtwork ? artworkDetail(artwork) : null,
-      }));
-    });
+    button.addEventListener('click', () => centerProject(item, artwork));
   });
   projectList.append(wheelItems);
 
   const firstMiddleItem = projectList.children[middleCycle * artworks.length];
   const firstNextItem = projectList.children[(middleCycle + 1) * artworks.length];
-  const openingIndex = matchMedia('(min-width: 801px)').matches ? 5 % artworks.length : 0;
+  const openingIndex = desktopCube.matches ? 5 % artworks.length : 0;
   const openingItem = projectList.children[middleCycle * artworks.length + openingIndex];
   function measureProjectWheel() {
     if (!projectWheel.clientHeight) return;
@@ -371,7 +386,6 @@ if (ideaBoard) {
         wheelTarget += shift;
       }
     }
-    lastCubeScrollTop = projectWheel.scrollTop;
     updateProjectWheel();
     projectWheel.setAttribute('data-wheel-ready', '');
   }
@@ -463,6 +477,13 @@ if (ideaBoard) {
   }, { passive: true });
   projectWheel.addEventListener('scrollend', () => { centeringProject = false; });
   projectWheel.addEventListener('keydown', () => { centeringProject = false; });
+  desktopCube.addEventListener('change', ({ matches }) => {
+    if (!matches) return;
+    centeringProject = false;
+    measureProjectWheel();
+    const artwork = artworks.find(image => image.dataset.artwork === centeredProject?.dataset.artwork);
+    if (artwork) presentProject(artwork, false);
+  });
   if (typeof ResizeObserver === 'function') {
     const wheelResize = new ResizeObserver(measureProjectWheel);
     wheelResize.observe(projectWheel);

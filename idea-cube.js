@@ -262,8 +262,6 @@
   let shuffleTarget = 0;
   let shuffleFrame = 0;
   let lastShuffleFrame = 0;
-  let lastScrollTime = -Infinity;
-  let scrollDistance = 0;
   let selected = false;
   let pendingArtwork;
   let presentation;
@@ -278,7 +276,7 @@
   }
 
   stage.addEventListener('pointerdown', event => {
-    if (!mobileCube.matches || !event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, touch: event.pointerType === 'touch' };
     stage.setPointerCapture(event.pointerId);
     stage.setAttribute('data-dragging', '');
@@ -305,7 +303,7 @@
   stage.addEventListener('lostpointercapture', finishDrag);
 
   stage.addEventListener('keydown', event => {
-    if (!mobileCube.matches || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault();
       stepArtwork(event.key === 'ArrowDown' ? 1 : -1);
@@ -318,22 +316,15 @@
   });
 
   function updateCubeControls() {
-    if (mobileCube.matches) {
-      stage.tabIndex = 0;
-      stage.setAttribute('aria-description', 'Swipe vertically or use the up and down arrow keys to browse projects. Drag sideways or use the left and right arrow keys to rotate the cube.');
-    } else {
-      if (drag && stage.hasPointerCapture(drag.id)) stage.releasePointerCapture(drag.id);
-      drag = undefined;
-      stage.removeAttribute('data-dragging');
-      stage.removeAttribute('tabindex');
-      stage.removeAttribute('aria-description');
-    }
+    stage.tabIndex = 0;
+    stage.setAttribute('aria-description', mobileCube.matches
+      ? 'Swipe vertically or use the up and down arrow keys to browse projects. Drag sideways or use the left and right arrow keys to rotate the cube.'
+      : 'Scroll or use the up and down arrow keys to browse projects. Drag or use the left and right arrow keys to rotate the cube.');
   }
 
   function stopShuffle() {
     cancelAnimationFrame(shuffleFrame);
     shuffleFrame = 0;
-    lastScrollTime = -Infinity;
   }
 
   function animateShuffle(now) {
@@ -350,26 +341,6 @@
     shuffleFrame = elapsed < shuffleTarget ? requestAnimationFrame(animateShuffle) : 0;
     if (!shuffleFrame && pendingArtwork) showArtwork(pendingArtwork);
   }
-
-  function shuffleOnScroll(pixels) {
-    if (!pixels || reducedMotion.matches || drag) return;
-    const now = performance.now();
-    if (now - lastScrollTime > 140) scrollDistance = 96;
-    else scrollDistance += Math.abs(pixels);
-    lastScrollTime = now;
-    if (scrollDistance < 96) return;
-    scrollDistance = 0;
-
-    presentation?.cancel();
-    const nextTurn = (Math.floor(elapsed / turnInterval) + 1) * turnInterval;
-    shuffleTarget = shuffleFrame ? nextTurn + turnInterval : nextTurn;
-    if (!shuffleFrame) {
-      lastShuffleFrame = now;
-      shuffleFrame = requestAnimationFrame(animateShuffle);
-    }
-  }
-
-  board.addEventListener('idea-wheel-move', ({ detail }) => shuffleOnScroll(detail));
 
   function stepArtwork(direction) {
     board.dispatchEvent(new CustomEvent('idea-artwork-step', { detail: direction }));
@@ -480,7 +451,6 @@
   mobileCube.addEventListener('change', () => {
     updateCubeControls();
     if (mobileCube.matches) stepArtwork(0);
-    else showArtwork(null);
   });
   updateCubeControls();
   if (mobileCube.matches) stepArtwork(0);
