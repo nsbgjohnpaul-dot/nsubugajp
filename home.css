@@ -83,9 +83,9 @@ body.page-home {
 .home-portrait-frame::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, transparent 70%, #fff 94%);
-  mask: url("assets/home-professional-portrait.png") center / 100% 100% no-repeat;
+  inset: 43% -18% 0;
+  background: linear-gradient(to bottom, transparent 0%, rgb(255 255 255 / 60%) 23%, #fff 55%);
+  mask-image: linear-gradient(to right, transparent, #000 15% 85%, transparent);
 }
 
 .home-signature {
