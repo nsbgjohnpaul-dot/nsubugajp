@@ -17,7 +17,7 @@ body.page-case.page-body-and-soil .case-main {
 }
 
 .case-heading { margin-bottom: clamp(1.25rem, 3vw, 2.5rem); text-align: center; }
-.case-heading h1 { font-size: clamp(2.5rem, 5vw, 5.5rem); }
+.case-heading h1 { font-size: var(--project-title-size); }
 .case-heading p { margin-top: .6rem; color: var(--muted); }
 
 .case-stage {
