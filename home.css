@@ -54,6 +54,9 @@ body.page-home {
   height: auto;
 }
 
+.home-board img:nth-child(odd) { filter: brightness(0); }
+.home-board img:nth-child(even) { filter: brightness(0) invert(1); }
+
 .home-board img:nth-child(1) { --ring-width: 89.64%; }
 .home-board img:nth-child(2) { --ring-width: 69.52%; }
 .home-board img:nth-child(3) { --ring-width: 53.96%; }
@@ -61,14 +64,28 @@ body.page-home {
 .home-board img:nth-child(5) { --ring-width: 23.78%; }
 .home-board img:nth-child(6) { --ring-width: 8.84%; }
 
-.home-portrait {
+.home-portrait-frame {
   position: absolute;
   z-index: 2;
   left: 31.71875%;
   top: 35.839844%;
   width: 29.947917%;
+  pointer-events: none;
+}
+
+.home-portrait {
+  display: block;
+  width: 100%;
   height: auto;
   filter: grayscale(1);
+}
+
+.home-portrait-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 70%, #fff 94%);
+  mask: url("assets/home-professional-portrait.png") center / 100% 100% no-repeat;
 }
 
 .home-destination {
@@ -155,7 +172,7 @@ body.page-home {
   }
 
   .home-board { inset: auto auto 21cqw 9%; width: 82%; }
-  .home-portrait { inset: auto auto -3cqw 15.5%; width: 69%; }
+  .home-portrait-frame { inset: auto auto -3cqw 15.5%; width: 69%; }
 
   .home-destination {
     --width: 28%;
