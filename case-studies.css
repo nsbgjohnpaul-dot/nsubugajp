@@ -267,5 +267,5 @@ body.page-case.page-body-and-soil .case-main {
 }
 
 @media (max-width: 420px) {
-  .case-end { column-gap: .5rem; }
+  .case-end { gap: .25rem .5rem; margin-block: .75rem .5rem; }
 }
