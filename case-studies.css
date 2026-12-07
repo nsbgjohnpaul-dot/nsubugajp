@@ -1,7 +1,11 @@
 body.page-case {
   --header-space: clamp(7rem, 9vw, 9rem);
-  --case-note: color-mix(in srgb, var(--paper) 97%, var(--ink));
-  --case-accent: #ff4500;
+  --case-note-top: #fffefa;
+  --case-note-bottom: #f2efe8;
+  --case-note-ink: #242422;
+  --case-note-label: #5d5d57;
+  --case-connector: #494fff;
+  --case-connector-dot: #293bff;
   background: color-mix(in srgb, var(--paper) 94%, #7771b4);
 }
 
@@ -30,26 +34,78 @@ body.page-case.page-body-and-soil .case-main {
 .case-notes-right { grid-area: right; }
 .case-note {
   position: relative;
-  padding: clamp(.8rem, 1.3vw, 1.2rem);
-  border: 1px solid var(--line);
-  border-radius: .4rem;
-  background: var(--case-note);
-  box-shadow: 0 .45rem 1rem rgb(24 20 55 / 8%);
+  z-index: 1;
+  isolation: isolate;
+  padding: clamp(.85rem, 1.15vw, 1.15rem);
+  color: var(--case-note-ink);
+  rotate: -2deg;
   overflow-wrap: anywhere;
 }
+
+.case-notes-right .case-note { rotate: 2deg; }
+.case-notes-left .case-note:nth-child(even) { rotate: -1deg; }
+.case-notes-right .case-note:nth-child(even) { rotate: 1deg; }
+
+.case-note::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(165deg, var(--case-note-top), var(--case-note-bottom));
+  clip-path: polygon(
+    0 1%, 16% 0, 35% 1%, 57% 0, 76% 1%, 99% 0,
+    98.5% 11%, 100% 22%, 99% 36%, 100% 49%, 99% 64%, 100% 82%, 99% 98%,
+    81% 99%, 64% 98%, 45% 100%, 27% 99%, 1% 100%,
+    2% 89%, 0 76%, 1% 58%, 0 43%, 1.5% 27%, 0 12%
+  );
+}
+
+.case-note { filter: drop-shadow(0 .45rem .55rem rgb(24 20 55 / 12%)); }
 
 .case-note::after {
   content: "";
   position: absolute;
-  top: 50%;
-  width: var(--case-gap);
-  border-top: 1px dashed var(--case-accent);
+  top: calc(50% - 4px);
+  width: calc(var(--case-gap) + 1.25rem);
+  height: 8px;
+  background:
+    radial-gradient(circle at center, var(--case-connector-dot) 3px, transparent 3.5px)
+      var(--case-dot-edge) center / 8px 8px no-repeat,
+    repeating-linear-gradient(90deg, var(--case-connector) 0 2px, transparent 2px 5px)
+      center / calc(100% - 5px) 1px no-repeat;
+  pointer-events: none;
 }
 
-.case-notes-left .case-note::after { left: 100%; }
-.case-notes-right .case-note::after { right: 100%; }
-.case-note .eyebrow { margin-bottom: .35rem; color: var(--muted); }
-.case-note h2 { font-size: clamp(1rem, 1.3vw, 1.25rem); line-height: 1.18; letter-spacing: -.02em; }
+.case-notes-left .case-note::after {
+  --case-dot-edge: right;
+  left: calc(100% + .2rem);
+  rotate: 14deg;
+  transform-origin: left center;
+}
+
+.case-notes-right .case-note::after {
+  --case-dot-edge: left;
+  right: calc(100% + .2rem);
+  rotate: -12deg;
+  transform-origin: right center;
+}
+
+.case-notes-left .case-note:nth-child(even)::after { rotate: -9deg; }
+.case-notes-right .case-note:nth-child(even)::after { rotate: 12deg; }
+
+.case-note .eyebrow {
+  margin-bottom: .35rem;
+  color: var(--case-note-label);
+  font: 500 .7rem/1.3 var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.case-note h2 {
+  font-size: clamp(.95rem, 1.2vw, 1.15rem);
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
 .case-note h2 + p { margin-top: .45rem; }
 .case-note p, .case-note dl { font-size: .875rem; }
 .case-note dl { margin: 0; }
