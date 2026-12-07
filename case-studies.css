@@ -1,6 +1,7 @@
 body.page-case {
   --header-space: clamp(7rem, 8vw, 8.5rem);
-  --case-chrome: 8.5rem;
+  --case-chrome: 10.5rem;
+  --case-min-artwork: 8rem;
   min-height: 100svh;
   --case-note-top: #fffefa;
   --case-note-bottom: #f2efe8;
@@ -154,7 +155,7 @@ body.page-case.page-body-and-soil .case-main {
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 10;
-  max-height: max(8rem, calc(100svh - var(--header-space) - var(--project-title-size) - var(--case-chrome)));
+  max-height: max(var(--case-min-artwork), calc(100svh - var(--header-space) - var(--project-title-size) - var(--case-chrome)));
   object-fit: contain;
   background: var(--paper);
 }
@@ -228,7 +229,7 @@ body.page-case.page-body-and-soil .case-main {
 }
 
 @media (max-width: 800px), (max-height: 620px) {
-  body.page-case:has(.case-notes-toggle) { --case-chrome: 11rem; }
+  body.page-case:has(.case-notes-toggle) { --case-chrome: 12rem; }
 
   .case-stage:has(.case-notes-toggle) {
     grid-template-columns: minmax(0, 1fr);
@@ -242,4 +243,25 @@ body.page-case.page-body-and-soil .case-main {
 
 @media (max-width: 800px) {
   body.page-case { --header-space: 6.5rem; }
+}
+
+@media (min-width: 801px) and (min-height: 621px) and (max-height: 760px) {
+  .case-stage { grid-template-columns: minmax(11.5rem, 1fr) minmax(0, 3.8fr) minmax(11.5rem, 1fr); }
+  .case-notes { gap: 1rem; }
+  .case-note { padding: .75rem; }
+}
+
+@media (min-width: 600px) and (max-height: 500px) {
+  body.page-case:has(.case-notes-toggle) {
+    --case-chrome: 10.5rem;
+    --case-min-artwork: 4rem;
+  }
+
+  .case-stage:has(.case-notes-toggle) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "artwork notes";
+    align-items: center;
+  }
+
+  .case-end { margin-block: .65rem; }
 }
