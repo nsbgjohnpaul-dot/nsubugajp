@@ -104,7 +104,7 @@ try {
   Start-Sleep -Milliseconds 400
   Assert ((Js 'document.querySelectorAll(".about-character-field [data-reactive]").length') -eq 0) 'Reduced motion restores the original background characters'
   $null=Cdp 'Emulation.setEmulatedMedia' @{features=@()}
-  Assert (Js 'document.querySelector(".approach-link").getBoundingClientRect().top-document.querySelector(".about-statement h2").getBoundingClientRect().bottom>=23') 'Approach & Process has room beneath the About statement'
+  Assert (Js '!document.querySelector(".writings-dialog, a[href=\"#writings\"]")') 'About has no Writings dialog or link'
   Visit 'idea-box.html'
   $null=Cdp 'Input.dispatchMouseEvent' @{type='mouseMoved';x=550;y=370}
   Start-Sleep -Milliseconds 120

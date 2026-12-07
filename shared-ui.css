@@ -74,7 +74,6 @@ body.page-work .work-main { margin-bottom:10svh; }
 }
 body[class] > .skip { position:absolute; top:0; left:0; z-index:30; }
 @media (max-width:800px) {
-  body.page-about .about-main .approach-link { position:fixed; z-index:6; inset:auto auto var(--footer-baseline) var(--gutter); margin:0; }
 }
 body.page-work:not(.page-case) > footer { left:auto; right:var(--page-right-inset); }
 @media (max-width:800px) {
@@ -84,11 +83,6 @@ body.page-work:not(.page-case) > footer { left:auto; right:var(--page-right-inse
 body[class]:not(.page-case) > footer .frame-signature,
 body[class]:not(.page-case) > footer.frame-signature,
 body[class] .case-footer a {
-  font: 700 var(--header-email-size)/1.25 var(--font-body);
-  letter-spacing: 0;
-  text-transform: none;
-}
-body.page-about .about-main .approach-link {
   font: 700 var(--header-email-size)/1.25 var(--font-body);
   letter-spacing: 0;
   text-transform: none;
