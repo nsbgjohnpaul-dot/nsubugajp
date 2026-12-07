@@ -43,7 +43,7 @@ try {
     $url=([uri](Join-Path $Root $Page)).AbsoluteUri
     $null=Cdp 'Page.navigate' @{url=$url}
     Start-Sleep -Milliseconds 400
-    $null=Js '(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));return true})()'
+    $null=Js '(async()=>{await document.fonts.ready;await Promise.all([...document.images].filter(i=>!i.closest("[hidden]")).map(i=>i.decode().catch(()=>{})));return true})()'
   }
   function Assert($Condition,[string]$Message) { if(!$Condition) { throw "FAIL: $Message" }; Write-Output "PASS: $Message" }
   $null=Cdp 'Emulation.setDeviceMetricsOverride' @{width=1440;height=1000;deviceScaleFactor=1;mobile=$false}
