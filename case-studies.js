@@ -18,3 +18,27 @@ document.querySelectorAll('[data-case-artwork]').forEach(artwork => {
   showSelectedArtwork();
   controls.hidden = false;
 });
+
+const caseStage = document.querySelector('.case-stage');
+
+if (caseStage && typeof HTMLDialogElement.prototype.showModal === 'function') {
+  const notes = caseStage.querySelectorAll('.case-note');
+  const dialog = document.createElement('dialog');
+  dialog.className = 'case-notes-dialog';
+  dialog.setAttribute('aria-labelledby', 'case-notes-title');
+  dialog.innerHTML = `
+    <form class="case-notes-dialog-heading" method="dialog">
+      <h2 id="case-notes-title">Project notes</h2>
+      <button class="case-notes-close" autofocus>Close</button>
+    </form>`;
+  notes.forEach(note => dialog.append(note.cloneNode(true)));
+  caseStage.after(dialog);
+
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'case-notes-toggle';
+  trigger.textContent = 'Project notes';
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  trigger.addEventListener('click', () => dialog.showModal());
+  caseStage.append(trigger);
+}

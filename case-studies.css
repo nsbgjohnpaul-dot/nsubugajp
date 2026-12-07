@@ -1,5 +1,7 @@
 body.page-case {
-  --header-space: clamp(7rem, 9vw, 9rem);
+  --header-space: clamp(7rem, 8vw, 8.5rem);
+  --case-chrome: 8.5rem;
+  min-height: 100svh;
   --case-note-top: #fffefa;
   --case-note-bottom: #f2efe8;
   --case-note-ink: #242422;
@@ -16,7 +18,7 @@ body.page-case.page-body-and-soil .case-main {
   padding-inline: clamp(1rem, 4vw, 4rem);
 }
 
-.case-heading { margin-bottom: clamp(1.25rem, 3vw, 2.5rem); text-align: center; }
+.case-heading { margin-bottom: clamp(.8rem, 2svh, 1.5rem); text-align: center; }
 .case-heading h1 { font-size: var(--project-title-size); }
 .case-heading p { margin-top: .6rem; color: var(--muted); }
 
@@ -152,7 +154,7 @@ body.page-case.page-body-and-soil .case-main {
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 10;
-  max-height: 57svh;
+  max-height: max(8rem, calc(100svh - var(--header-space) - var(--project-title-size) - var(--case-chrome)));
   object-fit: contain;
   background: var(--paper);
 }
@@ -168,9 +170,48 @@ body.page-case.page-body-and-soil .case-main {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: .75rem 2rem;
-  margin-block: clamp(1.5rem, 4vw, 3rem) 1.5rem;
+  margin-block: 1rem .85rem;
   font-size: .85rem;
 }
+
+.case-notes-toggle { display: none; }
+
+.case-notes-toggle,
+.case-notes-close {
+  min-height: 2.75rem;
+  padding: .4rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.case-notes-dialog {
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100svh - 2rem);
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.case-notes-dialog::backdrop { background: rgb(18 15 36 / 52%); }
+
+.case-notes-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.case-notes-dialog-heading h2 { font-size: 1.25rem; }
+.case-notes-dialog .case-note + .case-note { margin-top: .75rem; }
+.case-notes-dialog .case-note { rotate: none; }
+.case-notes-dialog .case-note::after { display: none; }
 
 @media (max-width: 800px) {
   .case-stage {
@@ -184,4 +225,21 @@ body.page-case.page-body-and-soil .case-main {
 
 @media (max-width: 420px) {
   .case-stage { grid-template-columns: 1fr; grid-template-areas: "artwork" "left" "right"; }
+}
+
+@media (max-width: 800px), (max-height: 620px) {
+  body.page-case:has(.case-notes-toggle) { --case-chrome: 11rem; }
+
+  .case-stage:has(.case-notes-toggle) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "artwork" "notes";
+    gap: .75rem;
+  }
+
+  .case-stage:has(.case-notes-toggle) > .case-notes { display: none; }
+  .case-notes-toggle { display: block; grid-area: notes; justify-self: center; }
+}
+
+@media (max-width: 800px) {
+  body.page-case { --header-space: 6.5rem; }
 }
