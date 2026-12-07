@@ -88,6 +88,26 @@ body.page-home {
   mask: url("assets/home-professional-portrait.png") center / 100% 100% no-repeat;
 }
 
+.home-signature {
+  position: absolute;
+  z-index: 3;
+  left: 11%;
+  bottom: 7%;
+  width: max(12rem, 18cqw);
+  margin: 0;
+  color: #ff4500;
+  font: 600 clamp(1.375rem, 2cqw, 2.5rem)/.95 "Caveat", "Segoe Print", cursive;
+  text-align: right;
+}
+
+.home-signature span { display: block; }
+
+.home-signature svg {
+  display: block;
+  width: 34%;
+  margin: .15em 0 0 auto;
+}
+
 .home-destination {
   position: absolute;
   z-index: 3;
@@ -173,6 +193,12 @@ body.page-home {
 
   .home-board { inset: auto auto 21cqw 9%; width: 82%; }
   .home-portrait-frame { inset: auto auto -3cqw 15.5%; width: 69%; }
+
+  .home-signature {
+    left: 50%;
+    bottom: 3%;
+    transform: translateX(-50%);
+  }
 
   .home-destination {
     --width: 28%;
