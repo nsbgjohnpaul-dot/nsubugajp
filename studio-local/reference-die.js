@@ -3,10 +3,11 @@
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const innerPage=canvas.hasAttribute('data-inner-die');
  const dock=document.querySelector('[data-die-dock]');
- let travel=0,touchY=null;
+ let travel=0,touchY=null,wheelImpulse=0;
  const fixedPage=()=>document.documentElement.scrollHeight<=innerHeight+2 ||
   getComputedStyle(document.documentElement).overflowY==='hidden';
  function moveDie(delta){
+  if(!dock){wheelImpulse=Math.max(-500,Math.min(500,wheelImpulse+delta));return;}
   travel=Math.min(1,Math.max(0,travel+delta/Math.max(150,innerHeight*.42)));
  }
  if(innerPage){
@@ -231,24 +232,24 @@ function drawLettering(){
   const dt=Math.min(.06,(now-last)/1000);last=now;
   const damp=reduce.matches?1:1-Math.exp(-12*dt);
   const scroll=prev+(scrollY-prev)*damp;
-  const goal=innerPage?(fixedPage()?travel:Math.min(1,scroll/(h*.42))):Math.min(1,Math.max(0,scroll/(h*.86)));
-  progress+=(Math.max(0,goal)-progress)*damp;
-  const p=progress,ease=p<.5?2*p*p:1-2*(1-p)**2;
-  if(innerPage){
-   const rect=dock?.getBoundingClientRect();
-   const diameter=rect?Math.min(rect.width,rect.height,h*.26):Math.min(w*.21,h*.21,175);
-   const radius=diameter/2;
-   const x=rect?rect.left+rect.width/2:w-radius-Math.max(18,w*.035);
-   const y=rect?rect.top+rect.height/2:h-radius-Math.max(54,h*.09);
+  const goal=fixedPage()?travel:Math.min(1,Math.max(0,scroll/(h*.42)));
+  progress+=(goal-progress)*damp;
+  const p=progress;
+  if(dock){
+   const rect=dock.getBoundingClientRect();
+   const diameter=Math.min(rect.width,rect.height,h*.26);
+   const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
    die.scale.setScalar(diameter*unit/2.46);
-   const startY=h+radius+6;
+   const startY=h+diameter/2+6;
    pos.set((x-w/2)*unit,(h/2-startY+(startY-y)*p)*unit,0);
   }else{
-   die.scale.setScalar(small?.75+.25*ease:1+.5*ease);
-   pos.set((50-w/2)*unit*(1-p)**3,(h/2-(small?0:50))*unit*(1-p),0);
+   // The reference homepage pins the center to the upper-left corner.
+   die.scale.setScalar(small?.75:1);
+   pos.set((50-w/2)*unit,(h/2-(small?0:50))*unit,0);
   }
   if(!reduce.matches){
    roll(pos.x-die.position.x,pos.y-die.position.y-(scroll-prev)*unit);
+   inertia.y-=Math.max(-.14,Math.min(.14,wheelImpulse*unit*.04));wheelImpulse=0;
    roll(inertia.x,inertia.y);inertia.multiplyScalar(Math.exp(-3*dt));
    if(!drag){die.rotation.x+=dt*.2;die.rotation.z+=dt*.2}
   }
@@ -258,8 +259,8 @@ function drawLettering(){
   const enter=t===1?1:t<.5?Math.pow(2,20*t-10)/2:1-Math.pow(2,10-20*t)/2;
   mesh.material.opacity=enter;mesh.scale.setScalar(.5+enter*.5);
   mesh.rotation.y=-5*enter;mesh.rotation.x=2*enter;mesh.position.z=-2*(1-enter);
-  if(!innerPage||p>.0001||canvas.dataset.visible==="yes")renderer.render(scene,camera);
-  canvas.dataset.visible=p>.0001?"yes":"no";
+  if(!dock||p>.0001||canvas.dataset.visible==="yes")renderer.render(scene,camera);
+  canvas.dataset.visible=!dock||p>.0001?"yes":"no";
   canvas.dataset.status='ready';
   requestAnimationFrame(draw);
  }
