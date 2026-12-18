@@ -1,7 +1,7 @@
 .menu-page {
   margin: 0;
-  color: #fff;
-  background: #171616 url('assets/home-menu-background.svg') repeat center -5px;
+  color: #111;
+  background: #fff;
   font-family: "Mozilla Text", Arial, sans-serif;
   text-align: center;
 }
@@ -30,7 +30,7 @@
   position: absolute;
   inset: calc(50% - 74px) 0 auto;
   margin: 0;
-  color: #b8b5ad;
+  color: #666;
   font-size: 10px;
   font-weight: 600;
   line-height: 23px;

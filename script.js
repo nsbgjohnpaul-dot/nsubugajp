@@ -18,7 +18,7 @@ if (siteHeader && mobileNavSource && typeof HTMLDialogElement !== 'undefined' &&
   home.href = 'index.html';
   home.textContent = 'Home';
   if (document.body.classList.contains('page-home')) home.setAttribute('aria-current', 'page');
-  links.append(home, ...Array.from(mobileNavSource.querySelectorAll('a'), link => link.cloneNode(true)));
+  links.append(home, ...Array.from(mobileNavSource.querySelectorAll('a:not([href="index.html"])'), link => link.cloneNode(true)));
 
   const toggle = document.createElement('button');
   toggle.className = 'home-menu-launch';
