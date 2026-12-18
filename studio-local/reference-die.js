@@ -1,5 +1,37 @@
 (async function referenceDie(){
  const canvas=document.getElementById('die');
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const innerPage=canvas.hasAttribute('data-inner-die');
+ const dock=document.querySelector('[data-die-dock]');
+ let travel=0,touchY=null;
+ const fixedPage=()=>document.documentElement.scrollHeight<=innerHeight+2 ||
+  getComputedStyle(document.documentElement).overflowY==='hidden';
+ function moveDie(delta){
+  travel=Math.min(1,Math.max(0,travel+delta/Math.max(150,innerHeight*.42)));
+ }
+ if(innerPage){
+  const interactive=target=>target.closest('dialog,.idea-project,.home-mobile-menu,textarea,select,[contenteditable=true]');
+  addEventListener('wheel',event=>{
+   if(event.ctrlKey||interactive(event.target)||!event.deltaY)return;
+   if(!fixedPage())return;
+   const card=event.target.closest('.contact-card');
+   if(card&&card.scrollHeight>card.clientHeight+1&&
+     (event.deltaY>0?card.scrollTop+card.clientHeight<card.scrollHeight-1:card.scrollTop>0))return;
+   event.preventDefault();event.stopPropagation();
+   moveDie(event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?innerHeight:1));
+  },{capture:true,passive:false});
+  addEventListener('touchstart',e=>{
+   touchY=e.touches.length===1&&!interactive(e.target)&&!e.target.closest('.contact-card')?e.touches[0].clientY:null;
+  },{passive:true});
+  addEventListener('touchmove',e=>{
+   if(touchY===null||e.touches.length!==1||!fixedPage())return;
+   const next=e.touches[0].clientY;moveDie(touchY-next);touchY=next;
+  },{passive:true});
+  addEventListener('keydown',e=>{
+   if(interactive(e.target)||e.target.closest('button,input,a')||!fixedPage())return;
+   if(['ArrowDown','PageDown','ArrowUp','PageUp'].includes(e.key))moveDie(e.key.endsWith('Down')?120:-120);
+  });
+ }
  const assets=window.dieAssets,urls={};
  // Local file URLs cannot fetch modules or binary assets directly in Chrome.
  for(const file of ['three.module.min.js','WorkerPool.js','BufferGeometryUtils.js','ktx-parse.module.js','zstddec.module.js','KTX2Loader.js']){
@@ -31,8 +63,8 @@
  const die=new T.Group();
 const atlas=document.createElement('canvas');atlas.width=2048;atlas.height=1024;
 const ink=atlas.getContext('2d');
-const menuLabels=Array.from(document.querySelectorAll('#portfolio-links a'),link=>link.textContent.trim());
-const nameLabel=document.querySelector('.headline em').textContent.trim();
+const menuLabels=['Projects','About','Idea Box','Contact'];
+const nameLabel='Nsubuga John Paul';
 const homeLabel=menuLabels.push('Home')-1;
 const faceLabels=[0,1,2,3,null,homeLabel];
 function drawLettering(){
@@ -199,11 +231,22 @@ function drawLettering(){
   const dt=Math.min(.06,(now-last)/1000);last=now;
   const damp=reduce.matches?1:1-Math.exp(-12*dt);
   const scroll=prev+(scrollY-prev)*damp;
-  progress+=(Math.min(1,Math.max(0,scroll/(h*.86)))-progress)*damp;
+  const goal=innerPage?(fixedPage()?travel:Math.min(1,scroll/(h*.42))):Math.min(1,Math.max(0,scroll/(h*.86)));
+  progress+=(Math.max(0,goal)-progress)*damp;
   const p=progress,ease=p<.5?2*p*p:1-2*(1-p)**2;
-  die.scale.setScalar(small?.75+.25*ease:1+.5*ease);
-  // Reference starts at (50,50) on desktop and (50,0) on small screens.
-  pos.set((50-w/2)*unit*(1-p)**3,(h/2-(small?0:50))*unit*(1-p),0);
+  if(innerPage){
+   const rect=dock?.getBoundingClientRect();
+   const diameter=rect?Math.min(rect.width,rect.height,h*.26):Math.min(w*.21,h*.21,175);
+   const radius=diameter/2;
+   const x=rect?rect.left+rect.width/2:w-radius-Math.max(18,w*.035);
+   const y=rect?rect.top+rect.height/2:h-radius-Math.max(54,h*.09);
+   die.scale.setScalar(diameter*unit/2.46);
+   const startY=h+radius+6;
+   pos.set((x-w/2)*unit,(h/2-startY+(startY-y)*p)*unit,0);
+  }else{
+   die.scale.setScalar(small?.75+.25*ease:1+.5*ease);
+   pos.set((50-w/2)*unit*(1-p)**3,(h/2-(small?0:50))*unit*(1-p),0);
+  }
   if(!reduce.matches){
    roll(pos.x-die.position.x,pos.y-die.position.y-(scroll-prev)*unit);
    roll(inertia.x,inertia.y);inertia.multiplyScalar(Math.exp(-3*dt));
@@ -211,11 +254,12 @@ function drawLettering(){
   }
   die.quaternion.normalize();
   prev=scroll;die.position.copy(pos);
-  const t=reduce.matches?1:Math.min(1,(now-start)/2000);
+  const t=innerPage||reduce.matches?1:Math.min(1,(now-start)/2000);
   const enter=t===1?1:t<.5?Math.pow(2,20*t-10)/2:1-Math.pow(2,10-20*t)/2;
   mesh.material.opacity=enter;mesh.scale.setScalar(.5+enter*.5);
   mesh.rotation.y=-5*enter;mesh.rotation.x=2*enter;mesh.position.z=-2*(1-enter);
-  renderer.render(scene,camera);
+  if(!innerPage||p>.0001||canvas.dataset.visible==="yes")renderer.render(scene,camera);
+  canvas.dataset.visible=p>.0001?"yes":"no";
   canvas.dataset.status='ready';
   requestAnimationFrame(draw);
  }

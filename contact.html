@@ -13,10 +13,10 @@
   <link rel="stylesheet" href="about-motion.css">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="contact.css">
-  <script src="contact-music.js" defer></script>
+  
   <link rel="stylesheet" href="home-transition.css">
   <script src="home-transition.js"></script>
-</head>
+<link rel="stylesheet" href="studio-local/fonts.css"><link rel="stylesheet" href="studio-local/inner-die.css"></head>
 <body class="page-contact">
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header wrap">
@@ -201,25 +201,11 @@
         </div>
       </div>
     </section>
-    <section class="contact-music-player" aria-labelledby="contact-music-title">
-      <h2 id="contact-music-title">Music</h2>
-      <a class="contact-music-play" href="https://music.apple.com/ug/playlist/studio-vybz/pl.u-WabZvd3CRr40jYo" aria-label="Play music on Apple Music" aria-haspopup="dialog" aria-controls="contact-music-dialog">
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 2a1 1 0 0 1 1.5-.87l10 6a1 1 0 0 1 0 1.74l-10 6A1 1 0 0 1 3 14Z"/></svg>
-        Play
-      </a>
-      <img decoding="async" src="assets/contact-vinyl-rest.webp" width="336" height="420" alt="">
-    </section>
+    <div class="contact-music-player" data-die-dock aria-hidden="true"></div>
   </main>
-  <dialog id="contact-music-dialog" class="contact-music-dialog" aria-labelledby="contact-music-dialog-title">
-    <div class="contact-music-dialog-header">
-      <h2 id="contact-music-dialog-title">Music</h2>
-      <form method="dialog"><button type="submit" autofocus>Close</button></form>
-    </div>
-    <iframe title="Music playback and current track on Apple Music" allow="autoplay *; encrypted-media *"></iframe>
-    <a class="contact-music-app" href="https://music.apple.com/ug/playlist/studio-vybz/pl.u-WabZvd3CRr40jYo" target="_blank" rel="noopener">Open in Apple Music</a>
-  </dialog>
+  
   <footer>
     <a class="frame-signature" href="index.html">Nsubuga John Paul</a>
   </footer>
-</body>
+<canvas id="die" data-inner-die aria-hidden="true"></canvas><script src="studio-local/die-assets.js?v=six-faces"></script><script src="studio-local/reference-die.js?v=sitewide"></script></body>
 </html>

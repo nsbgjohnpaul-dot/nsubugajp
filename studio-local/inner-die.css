@@ -1,0 +1,14 @@
+#die[data-inner-die] {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+}
+.page-contact .contact-music-player[data-die-dock] {
+  height: min(14rem, 30svh);
+  background: transparent;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: none;
+  border: 0;
+}
