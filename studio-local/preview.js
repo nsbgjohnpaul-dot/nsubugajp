@@ -13,5 +13,6 @@ function showMenu(open){
  toggle.textContent=open?'Close':'Menu';
 }
 toggle.onclick=()=>showMenu(!header.classList.contains('open'));
+header.querySelector('.mobile-home').onclick=()=>showMenu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.contains('open')){showMenu(false);toggle.focus()}});
 document.addEventListener('click',e=>{if(!header.contains(e.target))showMenu(false)});

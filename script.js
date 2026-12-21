@@ -14,6 +14,10 @@ if (siteHeader && 'showPopover' in HTMLElement.prototype) {
     close.setAttribute('popovertarget', menu.id);
     close.setAttribute('popovertargetaction', 'hide');
     menu.append(close);
+    const homeLink = document.createElement('a');
+    homeLink.href = 'index.html';
+    homeLink.textContent = 'Home';
+    menu.append(homeLink);
     matchMedia('(max-width:1023px)').addEventListener('change', event => {
       if (!event.matches && menu.matches(':popover-open')) menu.hidePopover();
     });

@@ -1,38 +1,41 @@
-/* The pointer and label extend the name's clickable area without shifting it. */
-:is(.footer .name, footer) > a[href="#top"],
-footer.case-footer > a[href="index.html"] {
-  position: relative;
-  display: inline-block;
-  color: inherit;
+@media (min-width:1024px) {
+  /* The pointer and label extend the name's clickable area without shifting it. */
+  :is(.footer .name, footer) > a[href="#top"],
+  footer.case-footer > a[href="index.html"] {
+    position: relative;
+    display: inline-block;
+    color: inherit;
+  }
+  body[class]:not(.page-case) > footer a.frame-signature[href="index.html"] {
+    position: relative;
+    inset: auto;
+  }
+  .footer .name > a[href="#top"],
+  footer > a[href="index.html"] {
+    --pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 17L6 3Q6.3 1.8 7.3 2.7L10.7 9.3L17.3 12.7Q18.2 13.7 17 14L3 18Q1.7 18.3 2 17Z' fill='white' stroke='%23f54b00' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  :is(.footer .name > a[href="#top"],footer > a[href="index.html"])::after {
+    content: "Home";
+    position: absolute;
+    bottom: calc(100% + 14px);
+    left: calc(50% + 13px);
+    background: #c83f00;
+    color: #fff;
+    padding: 4px 7px;
+    border-radius: 4px;
+    font: 500 11px/1 "Geist Mono", monospace;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  :is(.footer .name > a[href="#top"],footer > a[href="index.html"])::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    width: 22px;
+    height: 20px;
+    background: var(--pointer) left bottom / 17px 17px no-repeat;
+  }
+  footer.case-footer { padding-top: 36px; }
+
 }
-body[class]:not(.page-case) > footer a.frame-signature[href="index.html"] {
-  position: relative;
-  inset: auto;
-}
-.footer .name > a[href="#top"],
-footer > a[href="index.html"] {
-  --pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 17L6 3Q6.3 1.8 7.3 2.7L10.7 9.3L17.3 12.7Q18.2 13.7 17 14L3 18Q1.7 18.3 2 17Z' fill='white' stroke='%23f54b00' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-:is(.footer .name > a[href="#top"],footer > a[href="index.html"])::after {
-  content: "Home";
-  position: absolute;
-  bottom: calc(100% + 14px);
-  left: calc(50% + 13px);
-  background: #c83f00;
-  color: #fff;
-  padding: 4px 7px;
-  border-radius: 4px;
-  font: 500 11px/1 "Geist Mono", monospace;
-  letter-spacing: 0;
-  text-transform: none;
-}
-:is(.footer .name > a[href="#top"],footer > a[href="index.html"])::before {
-  content: "";
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  width: 22px;
-  height: 20px;
-  background: var(--pointer) left bottom / 17px 17px no-repeat;
-}
-footer.case-footer { padding-top: 36px; }

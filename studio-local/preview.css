@@ -21,12 +21,14 @@ body{font-family:"Geist",Arial,sans-serif}
 .portfolio-header{position:fixed;top:0;left:0;width:100%;z-index:1003;color:white;mix-blend-mode:difference;pointer-events:none;padding:1rem 2rem;font-size:1.2rem;letter-spacing:-.036rem;line-height:normal}
 .portfolio-header nav{display:grid;grid-template-columns:repeat(16,1fr);gap:1rem}
 .portfolio-header a{grid-column:span 2;width:fit-content;pointer-events:auto;text-transform:none}
-.portfolio-header a:first-child{grid-column:9/span 2}
+.portfolio-header .mobile-home{display:none}
+.portfolio-header .mobile-home + a{grid-column:9/span 2}
 .portfolio-header a:hover{text-decoration:underline;text-underline-offset:.2em}
 .portfolio-header button{display:none;pointer-events:auto}
 @media(max-width:1023px){
 .portfolio-header{padding:0 14px;mix-blend-mode:normal}
 .portfolio-header button{display:block}
+.portfolio-header .mobile-home{display:block}
 .portfolio-header nav{display:none}
 .portfolio-header.open{background:#fff;color:#111;mix-blend-mode:normal;pointer-events:auto}
 .portfolio-header.open nav{padding:72px 0 24px;max-height:100dvh;overflow:auto}
