@@ -341,18 +341,24 @@ body.page-work > footer .frame-signature--work {
   .work-gallery .work-artwork { filter: none; }
 
   .work-intro {
-    inset: auto var(--gutter) calc(var(--footer-baseline) + 4.65rem);
+    inset: calc(57% - var(--work-tile-width) * .65) var(--gutter) auto;
+    transform: translateY(-100%);
     width: auto;
     text-align: center;
   }
 
-  .work-intro h1 { font-size: .9rem; letter-spacing: normal; }
+  .work-intro h1 {
+    font: 700 clamp(19px, 6vw, 32px)/1.1 var(--font-body);
+    letter-spacing: -.045em;
+    white-space: normal;
+  }
+  .work-highlight-toggle { text-align: center; }
   .work-intro > p { display: none; }
 
   .work-creative {
     position: absolute;
-    inset: auto 0 100%;
-    margin: 0 auto .75rem;
+    inset: 100% 0 auto;
+    margin: .75rem auto 0;
     width: min(70vw, 19rem);
   }
 }
