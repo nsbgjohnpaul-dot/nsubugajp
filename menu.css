@@ -1,3 +1,6 @@
+@import url("menu-motion.css");
+@import url("studio-local/mobile-menu.css");
+
 .menu-page {
   margin: 0;
   color: #111;
@@ -28,7 +31,7 @@
 
 .menu-page h1 {
   position: absolute;
-  inset: calc(50% - 74px) 0 auto;
+  inset: calc(50% - 3 * var(--menu-link-size) - 35px) 0 auto;
   margin: 0;
   color: #666;
   font-size: 10px;
@@ -38,13 +41,14 @@
 
 .menu-page nav {
   position: absolute;
-  inset: calc(50% - 39px) 0 auto;
+  inset: 50% 0 auto;
+  translate: 0 -50%;
   display: grid;
   justify-items: center;
-  font-size: 10px;
+  font-size: var(--menu-link-size);
   font-weight: 700;
-  line-height: 15px;
-  text-transform: uppercase;
+  line-height: 1.4;
+  text-transform: none;
 }
 
 .menu-page nav a { width: min(209px, 100%); }

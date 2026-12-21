@@ -8,21 +8,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="work-gallery.css">
+  <link rel="stylesheet" href="work-gallery.css?v=portfolio">
   <script src="script.js" defer></script>
-  <script src="work-gallery.js" defer></script>
+  <script src="work-projects.js" defer></script><script src="work-gallery.js?v=portfolio" defer></script>
   <link rel="stylesheet" href="shared-ui.css">
   <link rel="stylesheet" href="about-motion.css">
   <link rel="stylesheet" href="theme.css">
-  <link rel="stylesheet" href="home-transition.css">
-  <script src="home-transition.js"></script>
 <link rel="stylesheet" href="studio-local/fonts.css"><link rel="stylesheet" href="studio-local/inner-die.css"></head>
 <body class="page-work">
   <header class="site-header wrap">
     <button class="audio-indicator" type="button" data-audio-toggle aria-pressed="true" aria-label="Mute click sounds"><span class="audio-label">Audio</span><span class="audio-play" aria-hidden="true" hidden></span><img class="audio-reference-control" src="assets/about-audio-control.svg" alt=""><img class="audio-reference-wave" src="assets/about-audio-wave.svg" alt=""></button>
     <nav aria-label="Main navigation">
       <span class="menu-label">Menu</span>
-      <a href="index.html">Home</a>
       <a href="work.html" aria-current="page">Projects</a>
       <a href="about.html">About</a>
       <a href="idea-box.html">Idea Box</a>
@@ -33,9 +30,20 @@
       <svg class="theme-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 2a9 9 0 1 0 7 14A8 8 0 0 1 15 2Z"/><path d="m20 2 .7 2.3L23 5l-2.3.7L20 8l-.7-2.3L17 5l2.3-.7Z"/></svg>
       <span class="theme-thumb" aria-hidden="true"></span>
     </button>
-    <div class="header-location"><p class="location">Working Globally</p><time class="clock" data-clock>EAT</time></div>
+    <div class="header-location">
+      <p class="location">Working Globally</p><time class="clock" data-clock>EAT</time>
+    </div>
+    <p class="header-inquiry">For Inquiries <a href="mailto:hello@nsubugajp.com">hello@nsubugajp.com</a></p>
   </header>
   <main id="main" class="work-main">
+    <div class="work-views view-switch" role="group" aria-label="Project view">
+      <button type="button" aria-pressed="false" data-view="list">List</button>
+      <button type="button" aria-pressed="true" data-view="cards">Cards</button>
+    </div>
+    <section class="work-list" aria-label="Projects" hidden>
+      <div class="work-feature"></div><h1>All Projects</h1>
+      <ol></ol>
+    </section>
     <section class="work-gallery" data-work-gallery aria-label="Selected work, 16 artworks" aria-roledescription="carousel" tabindex="0">
       <div class="work-gallery-frame">
       <svg class="work-clip-definitions" width="0" height="0" aria-hidden="true">
@@ -45,46 +53,21 @@
           </clipPath>
         </defs>
       </svg>
-      <div class="work-gallery-stage">
-        <article class="work-gallery-card" data-title="Africa" role="group" aria-label="Project 1 of 16"><a class="work-artwork" href="project-01.html" draggable="false" aria-label="View AFRICA case study"><img src="assets/africa-cover.webp" alt="AFRICA artwork" draggable="false" decoding="async"></a></article>
-        <article class="work-gallery-card" data-title="Body &amp; Soil" role="group" aria-label="Project 2 of 16"><a class="work-artwork" href="body-and-soil.html" draggable="false" aria-label="View Body &amp; Soil case study"><img class="work-artwork-fit" src="assets/body-and-soil-tile.png" alt="Body &amp; Soil’s hand-and-leaf logo and Soil to Plate identity title" draggable="false" decoding="async"></a></article>
-        <article class="work-gallery-card" data-title="Traveltime" role="group" aria-label="Project 3 of 16"><a class="work-artwork" href="project-03.html" draggable="false" aria-label="View TRAVELTIME case study"><img src="assets/traveltime-cover.webp" alt="TRAVELTIME artwork" draggable="false" decoding="async"></a></article>
-        <article class="work-gallery-card" data-title="27 Guns Pop Beer" role="group" aria-label="Project 4 of 16"><a class="work-artwork" href="27-guns-pop-beer.html" draggable="false" aria-label="View 27 Guns Pop Beer case study"><img src="assets/27-guns-beer-cover.webp" alt="27 Guns Pop Beer can on a deep red background" draggable="false" decoding="async"></a></article>
-        <article class="work-gallery-card" data-title="Africa" role="group" aria-label="Project 5 of 16"><a class="work-artwork" href="project-04.html" draggable="false" aria-label="View AFRICA case study"><img src="assets/africa-cover.webp" alt="AFRICA artwork" draggable="false" decoding="async"></a></article>
-        <article class="work-gallery-card" data-title="Body &amp; Soil" role="group" aria-label="Project 6 of 16"><a class="work-artwork" href="project-05.html" draggable="false" aria-label="View BODY&amp;SOIL case study"><img src="assets/body-and-soil-cover.webp" alt="BODY&amp;SOIL artwork" draggable="false" decoding="async"></a></article>
-        <article class="work-gallery-card" data-title="Traveltime" role="group" aria-label="Project 7 of 16"><a class="work-artwork" href="project-06.html" draggable="false" aria-label="View TRAVELTIME case study"><img src="assets/traveltime-cover.webp" alt="TRAVELTIME artwork" draggable="false" decoding="async"></a></article>
-        <article class="work-gallery-card" data-title="Africa" role="group" aria-label="Project 8 of 16"><a class="work-artwork" href="project-07.html" draggable="false" aria-label="View AFRICA case study"><img src="assets/africa-cover.webp" alt="AFRICA artwork" draggable="false" decoding="async"></a></article>
-        <article class="work-gallery-card" data-title="Body &amp; Soil" role="group" aria-label="Project 9 of 16"><a class="work-artwork" href="project-08.html" draggable="false" aria-label="View BODY&amp;SOIL case study"><img src="assets/body-and-soil-cover.webp" alt="BODY&amp;SOIL artwork" draggable="false" decoding="async"></a></article>
-        <article class="work-gallery-card" data-title="Traveltime" role="group" aria-label="Project 10 of 16"><a class="work-artwork" href="project-09.html" draggable="false" aria-label="View TRAVELTIME case study"><img src="assets/traveltime-cover.webp" alt="TRAVELTIME artwork" draggable="false" decoding="async"></a></article>
-        <article class="work-gallery-card" data-title="Africa" role="group" aria-label="Project 11 of 16"><a class="work-artwork" href="project-10.html" draggable="false" aria-label="View AFRICA case study"><img src="assets/africa-cover.webp" alt="AFRICA artwork" draggable="false" decoding="async"></a></article>
-        <article class="work-gallery-card" data-title="Body &amp; Soil" role="group" aria-label="Project 12 of 16"><a class="work-artwork" href="project-11.html" draggable="false" aria-label="View BODY&amp;SOIL case study"><img src="assets/body-and-soil-cover.webp" alt="BODY&amp;SOIL artwork" draggable="false" decoding="async"></a></article>
-        <article class="work-gallery-card" data-title="Traveltime" role="group" aria-label="Project 13 of 16"><a class="work-artwork" href="project-12.html" draggable="false" aria-label="View TRAVELTIME case study"><img src="assets/traveltime-cover.webp" alt="TRAVELTIME artwork" draggable="false" decoding="async"></a></article>
-        <article class="work-gallery-card" data-title="Africa" role="group" aria-label="Project 14 of 16"><a class="work-artwork" href="project-13.html" draggable="false" aria-label="View AFRICA case study"><img src="assets/africa-cover.webp" alt="AFRICA artwork" draggable="false" decoding="async"></a></article>
-        <article class="work-gallery-card" data-title="Body &amp; Soil" role="group" aria-label="Project 15 of 16"><a class="work-artwork" href="project-14.html" draggable="false" aria-label="View BODY&amp;SOIL case study"><img src="assets/body-and-soil-cover.webp" alt="BODY&amp;SOIL artwork" draggable="false" decoding="async"></a></article>
-        <article class="work-gallery-card" data-title="Traveltime" role="group" aria-label="Project 16 of 16"><a class="work-artwork" href="project-15.html" draggable="false" aria-label="View TRAVELTIME case study"><img src="assets/traveltime-cover.webp" alt="TRAVELTIME artwork" draggable="false" decoding="async"></a></article>
-      </div>
-      <section class="work-intro" aria-labelledby="work-highlight-title">
+      <div class="work-gallery-stage"></div><section class="work-intro" aria-labelledby="work-highlight-title">
         <h1 id="work-highlight-title" class="work-highlight-title" aria-live="polite">
           <button class="work-highlight-toggle" type="button" aria-expanded="false" aria-controls="work-highlight-details">
-            <span data-highlight-title>Body &amp; Soil</span>
-          </button>
-        </h1>
-        <p>Brand identity, editorial and digital design.</p>
+            <span data-highlight-title></span></button></h1>
+        <p data-highlight-client></p>
         <div class="work-creative">
           <div class="work-highlight-details" id="work-highlight-details" inert>
-            <p class="work-highlight-skills" data-highlight-skills>Brand strategy</p>
-            <img class="work-creative-artwork" data-highlight-artwork src="assets/body-and-soil-tile.png" alt="">
-            <p class="work-highlight-about" data-highlight-about>Food innovation</p>
-            <p class="work-highlight-delivered"><span data-highlight-delivered>Packaging</span><span data-highlight-format>System</span></p>
-            <time class="work-highlight-date" data-highlight-date datetime="2026-09">SEPT 2026</time>
-            <a class="work-highlight-link" href="body-and-soil.html" aria-label="Open Body &amp; Soil case study"></a>
+            <img class="work-creative-artwork" data-highlight-artwork alt="">
+            <a class="work-highlight-link"></a>
           </div>
         </div>
       </section>
-      <div class="work-filters" role="group" aria-label="Filter projects" hidden></div>
       </div>
     </section>
   </main>
   <footer><a class="frame-signature frame-signature--work" href="index.html">Nsubuga John Paul</a><a class="footer-email" href="mailto:hello@nsubugajp.com"><span class="footer-email-label">For Inquiries</span> hello@nsubugajp.com</a></footer>
-<canvas id="die" data-inner-die aria-hidden="true"></canvas><script src="studio-local/die-assets.js?v=six-faces"></script><script src="studio-local/reference-die.js?v=sitewide"></script></body>
+<canvas id="die" data-inner-die aria-hidden="true"></canvas><script src="studio-local/die-assets.js?v=six-faces"></script><script src="studio-local/reference-die.js?v=constant-size"></script></body>
 </html>

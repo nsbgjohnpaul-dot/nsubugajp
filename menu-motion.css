@@ -1,0 +1,53 @@
+/* Match the homepage's 3rem open menu and 1.2rem desktop links. */
+:root { --menu-link-size: 7.69230769vw; }
+@media (min-width:768px) { :root { --menu-link-size:30px; } }
+@media (min-width:1024px) { :root { --menu-link-size:min(.857142857vw,19.2px); } }
+@media (min-width:1440px) { :root { --menu-link-size:min(.714285714vw,16px); } }
+
+.menu-roll {
+  display: inline-grid;
+  overflow: hidden;
+  line-height: 1.15;
+}
+
+.menu-roll-track {
+  position: relative;
+  display: block;
+  transition: transform .4s cubic-bezier(.65, 0, .25, 1);
+}
+
+.menu-roll-copy {
+  position: absolute;
+  inset: 100% 0 auto;
+  white-space: nowrap;
+}
+
+.menu-roll-copy::before { content: attr(data-label); }
+
+:is(.site-header nav, .home-mobile-menu, .home-menu nav, .home-menu-details, .menu-page nav) > a .menu-roll {
+  transition: opacity .24s ease;
+}
+
+@media (hover: hover) {
+  a:hover .menu-roll-track { transform: translateY(-100%); }
+
+  :is(.site-header nav, .home-mobile-menu, .home-menu nav, .home-menu-details, .menu-page nav):has(> a:hover)
+    > a:not(:hover, :focus-visible) .menu-roll {
+    opacity: .45;
+  }
+}
+
+a:focus-visible .menu-roll-track { transform: translateY(-100%); }
+
+:is(.site-header nav, .home-mobile-menu, .home-menu nav, .home-menu-details, .menu-page nav):has(> a:focus-visible)
+  > a:not(:focus-visible, :hover) .menu-roll {
+  opacity: .45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a .menu-roll-track,
+  :is(.site-header nav, .home-mobile-menu, .home-menu nav, .home-menu-details, .menu-page nav) > a .menu-roll {
+    transition: none;
+  }
+  a:is(:hover, :focus-visible) .menu-roll-track { transform: none; }
+}

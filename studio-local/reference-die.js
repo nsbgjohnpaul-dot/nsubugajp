@@ -3,14 +3,23 @@
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const innerPage=canvas.hasAttribute('data-inner-die');
  const dock=document.querySelector('[data-die-dock]');
- let travel=0,touchY=null,wheelImpulse=0;
+ const wheel=document.querySelector('.idea-project');
+ const projectTitle=document.querySelector('.page-work [data-highlight-title]');
+ const views=document.querySelector('.work-views');
+ const projectList=document.querySelector('.work-list');
+ const listActive=()=>projectList&&!projectList.hidden;
+ let listProgress=0;
+ const home=document.querySelector('.frame-signature--work');
+ const titleRange=document.createRange();
+ let titleEdge;
+ let travel=0,touchY=null;
  const fixedPage=()=>document.documentElement.scrollHeight<=innerHeight+2 ||
   getComputedStyle(document.documentElement).overflowY==='hidden';
  function moveDie(delta){
-  if(!dock){wheelImpulse=Math.max(-500,Math.min(500,wheelImpulse+delta));return;}
-  travel=Math.min(1,Math.max(0,travel+delta/Math.max(150,innerHeight*.42)));
+  if(listActive())return;
+  travel=Math.min(1,Math.max(0,travel+delta/Math.max(150,innerHeight*(dock?.42:1))));
  }
- if(innerPage){
+ if(innerPage&&!wheel){
   const interactive=target=>target.closest('dialog,.idea-project,.home-mobile-menu,textarea,select,[contenteditable=true]');
   addEventListener('wheel',event=>{
    if(event.ctrlKey||interactive(event.target)||!event.deltaY)return;
@@ -18,7 +27,7 @@
    const card=event.target.closest('.contact-card');
    if(card&&card.scrollHeight>card.clientHeight+1&&
      (event.deltaY>0?card.scrollTop+card.clientHeight<card.scrollHeight-1:card.scrollTop>0))return;
-   event.preventDefault();event.stopPropagation();
+   if(dock){event.preventDefault();event.stopPropagation()}
    moveDie(event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?innerHeight:1));
   },{capture:true,passive:false});
   addEventListener('touchstart',e=>{
@@ -51,7 +60,8 @@
  const manager=new T.LoadingManager();
  manager.setURLModifier(path=>urls[path.split('/').pop()]||path);
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(devicePixelRatio);
+ // Supersample only the square around the die.
+ let size,baseScale;
  renderer.toneMapping=T.ACESFilmicToneMapping;
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,100);
  camera.position.z=50;
@@ -62,36 +72,37 @@
  pmrem.dispose();env.dispose();ktx.dispose();
  Object.values(urls).forEach(url=>URL.revokeObjectURL(url));
  const die=new T.Group();
-const atlas=document.createElement('canvas');atlas.width=2048;atlas.height=1024;
-const ink=atlas.getContext('2d');
-const menuLabels=['Projects','About','Idea Box','Contact'];
-const nameLabel='Nsubuga John Paul';
-const homeLabel=menuLabels.push('Home')-1;
-const faceLabels=[0,1,2,3,null,homeLabel];
-function drawLettering(){
- ink.clearRect(0,0,atlas.width,atlas.height);
- faceLabels.forEach((item,i)=>{
-  ink.save();
-  ink.translate(i%4*512+256,Math.floor(i/4)*512+256);
-  ink.fillStyle='white';ink.textAlign='center';ink.textBaseline='middle';
-  ink.letterSpacing='0px';
-  if(item===null){
-   const [first,...rest]=nameLabel.split(' ');
-   ink.font='700 103px Caveat, "Segoe Print", cursive';
-   ink.fillText(first,0,-46,318);
-   ink.fillText(rest.join(' '),0,42,318);
-  }else{
-   ink.font='700 124px Caveat, "Segoe Print", cursive';
-   ink.fillText(menuLabels[item],0,0,345);
+ // Each pair of opposite faces shares one pip pattern.
+ const atlas=document.createElement('canvas');
+ atlas.width=2048;atlas.height=1024;
+ const ink=atlas.getContext('2d');
+ ink.fillStyle='white';
+ ink.fillRect(0,0,atlas.width,atlas.height);
+ const diagonal=[[-1,-1],[1,1]];
+ const corners4=[...diagonal,[1,-1],[-1,1]];
+ const centerPip=[0,0];
+ const patterns=[
+  [centerPip],diagonal,[...diagonal,centerPip],
+  corners4,[...corners4,centerPip],[...corners4,[-1,0],[1,0]]
+ ];
+ patterns.forEach((pattern,i)=>{
+  for(const [col,row] of pattern){
+   const x=i%4*512+256+col*93,y=Math.floor(i/4)*512+256+row*93;
+   const r=i===0?55:44;
+   const bowl=ink.createRadialGradient(x,y,0,x,y,r);
+   bowl.addColorStop(0,'black');
+   bowl.addColorStop(.3,'#111');
+   bowl.addColorStop(.6,'#444');
+   bowl.addColorStop(.82,'#888');
+   bowl.addColorStop(.94,'#ddd');
+   bowl.addColorStop(1,'white');
+   ink.fillStyle=bowl;
+   ink.fillRect(x-r,y-r,2*r,2*r);
   }
-  ink.restore();
  });
-}
- await document.fonts.load('700 124px Caveat');
- drawLettering();
- const lettering=new T.CanvasTexture(atlas);
- lettering.flipY=false;lettering.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
- // Recover the twelve pentagons, placing each label on opposite sides.
+ const relief=new T.CanvasTexture(atlas);
+ relief.flipY=false;
+ relief.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  const base=new T.DodecahedronGeometry(1.23,0);
  const vertices=[],faces=[],positions=[],uvs=[],edges=new Map(),corners=[];
  const source=base.attributes.position;
@@ -181,21 +192,34 @@ function drawLettering(){
  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
  geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
  geometry.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
- const material=new T.MeshPhysicalMaterial({color:0xff4500,toneMapped:false,roughness:.16,metalness:.08,clearcoat:1,clearcoatRoughness:.07,transparent:true});
+ const material=new T.MeshPhysicalMaterial({bumpMap:relief,bumpScale:.045,color:0xff4500,toneMapped:false,roughness:.16,metalness:.08,clearcoat:1,clearcoatRoughness:.07,transparent:true});
  material.onBeforeCompile=shader=>{
-  shader.uniforms.lettering={value:lettering};
-  shader.vertexShader='varying vec2 faceUV;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n faceUV=uv;');
-  shader.fragmentShader='varying vec2 faceUV; uniform sampler2D lettering;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),texture2D(lettering,faceUV).a);');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   float depth=1.0-texture2D(bumpMap,vBumpMapUv).r;
+   float pip=smoothstep(.12,.27,depth);
+  `);
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 reflection=reflect(-normalize(vViewPosition),normal);
    float softbox=pow(max(0.,dot(reflection,normalize(vec3(-.72,.6,.38)))),14.);
    float ribbon=(1.-smoothstep(.024,.082,abs(reflection.y-.64+.2*reflection.x)))*smoothstep(-.3,.25,reflection.z);
    float rimLight=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
    outgoingLight+=vec3(1.,.94,.9)*(.58*softbox+.88*ribbon+.24*rimLight);
+   // Keep the enamel shaded inside the recess, with a narrow lip catching light.
+   vec2 axis=-.42*dFdx(vBumpMapUv)+.91*dFdy(vBumpMapUv);
+   vec2 offset=axis*(4./max(.001,length(axis*vec2(2048.,1024.))));
+   float light=5.5*(texture2D(bumpMap,vBumpMapUv-offset).r
+                   -texture2D(bumpMap,vBumpMapUv+offset).r)+.32*normal.z;
+   float enamel=.001+.012*smoothstep(-.75,1.15,light);
+   vec3 blackPip=vec3(.88,.94,1.)*enamel;
+   blackPip+=.085*smoothstep(.65,1.35,light)*(1.-smoothstep(.3,.6,depth));
+   outgoingLight*=1.-.64*smoothstep(.01,.14,depth);
+   outgoingLight=mix(outgoingLight,blackPip,pip);
    #include <opaque_fragment>
   `);
  };
  const mesh=new T.Mesh(geometry,material);
+ // Keep the existing travel paths and layout spacing across all pages.
  die.add(mesh);
  scene.add(new T.AmbientLight(0xffffff,2.1),die);
  const key=new T.DirectionalLight(0xfff8ee,2.4),rim=new T.DirectionalLight(0xffffff,2.8);
@@ -206,10 +230,18 @@ function drawLettering(){
   w=document.documentElement.clientWidth;h=innerHeight;small=w<1024;
   // Use identical world units per CSS pixel on both axes, even near screen edges.
   unit=Math.max(100*Math.tan(Math.PI/36)/h,2.46/(w*.62));
-  camera.left=-w*unit/2;camera.right=-camera.left;
-  camera.top=h*unit/2;camera.bottom=-camera.top;
+  // Use the homepage's final scale for every position and page.
+  baseScale=small ? .75 : 1;
+  if(wheel&&w>800)baseScale=Math.min(w*.065,h*.11)*unit/1.23;
+  titleEdge=undefined;
+  die.scale.setScalar(baseScale);
+  document.documentElement.style.setProperty('--die-radius', (1.23*die.scale.x/unit)+'px');
+  size=Math.ceil(1.23*baseScale/unit+3)*2;
+  camera.left=-size*unit/2;camera.right=-camera.left;
+  camera.top=camera.right;camera.bottom=camera.left;
   camera.updateProjectionMatrix();camera.updateMatrixWorld();
-  renderer.setSize(w,h);
+  renderer.setPixelRatio(Math.min(4,Math.max(2.5,devicePixelRatio*1.5)));
+  renderer.setSize(size,size);
  }
  resize();addEventListener('resize',resize);
  function roll(x,y){
@@ -218,7 +250,8 @@ function drawLettering(){
  }
  document.addEventListener('pointerdown',e=>{
   if(e.button!==0||e.target.closest('a,button'))return;
-  ray.setFromCamera({x:2*e.clientX/w-1,y:1-2*e.clientY/h},camera);
+  const rect=canvas.getBoundingClientRect();
+  ray.setFromCamera({x:2*(e.clientX-rect.left)/size-1,y:1-2*(e.clientY-rect.top)/size},camera);
   if(!ray.intersectObject(mesh).length)return;
   drag=[e.clientX,e.clientY];inertia.set(0,0);e.preventDefault();
  });
@@ -232,32 +265,88 @@ function drawLettering(){
   const dt=Math.min(.06,(now-last)/1000);last=now;
   const damp=reduce.matches?1:1-Math.exp(-12*dt);
   const scroll=prev+(scrollY-prev)*damp;
-  const goal=fixedPage()?travel:Math.min(1,Math.max(0,scroll/(h*.42)));
-  progress+=(goal-progress)*damp;
+  const range=dock?h*.42:Math.max(1,document.documentElement.scrollHeight-h);
+  const goal=innerPage?(fixedPage()?travel:Math.min(1,Math.max(0,(dock?scroll:scrollY)/range)))
+   :Math.min(1,Math.max(0,scrollY/(h*.86)));
+  progress+=(goal-progress)*(innerPage||reduce.matches?damp:1-Math.exp(-8*dt));
   const p=progress;
-  if(dock){
+  mesh.scale.setScalar(projectTitle && !listActive() ? 0.85 : 0.92);
+  const radius=Math.min(1.23*baseScale/unit,small?48:Math.min(80,w*.065));
+  const inset=radius+10;
+  const top=inset+(small?0:56);
+  const grow=1-Math.pow(1-p,2.45);
+  if(!dock)die.scale.setScalar(T.MathUtils.lerp(radius*unit/1.23,baseScale,innerPage?0:grow));
+  if(listActive()){
+   const distance=projectList.scrollHeight-projectList.clientHeight;
+   const fraction=distance>0?T.MathUtils.clamp(projectList.scrollTop/distance,0,1):0;
+   listProgress+=(fraction-listProgress)*damp;
+   const r=Math.min(1.23*baseScale/unit,h*.082,w*.053);
+   die.scale.setScalar(r*unit/1.23);
+   const x=w>800?w*.08:w-r-6;
+   const y=T.MathUtils.lerp(r+(w>800?56:10),h-r-10,listProgress);
+   pos.set((x-w/2)*unit,(h/2-y)*unit,0);
+  }else if(wheel&&w>800){
+   die.scale.setScalar(baseScale);
+   pos.set(w/2*unit,0,0);
+  }else if(projectTitle&&views&&home&&w>800){
+   const buttons=views.getBoundingClientRect(),link=home.getBoundingClientRect();
+   titleRange.selectNodeContents(projectTitle);
+   let title=titleRange.getBoundingClientRect();
+   if(!title.width)title=document.querySelector('.work-feature + h1').getBoundingClientRect();
+   const gapRadius=Math.max(24,(link.left-buttons.right)/2-10);
+   const finalRadius=Math.min(1.23*baseScale/unit,gapRadius);
+   const r=T.MathUtils.lerp(Math.min(radius,h*.078,finalRadius*.65),finalRadius,grow);
+   die.scale.setScalar(r*unit/1.23);
+   const endX=(buttons.right+link.left)/2;
+   const endY=Math.min(h-finalRadius-6,(buttons.top+buttons.bottom+link.top+link.bottom)/4);
+   const edge=Math.min(title.right+r+Math.max(24,w*.038),w*.48);
+   titleEdge=Math.max(edge,T.MathUtils.lerp(titleEdge??edge,edge,damp));
+   const startY=title.height?title.top+title.height/2:h*.28;
+   // Track the title first, then curve down into the footer gap.
+   const fall=T.MathUtils.smoothstep(p,.3,1);
+   const x=T.MathUtils.lerp(titleEdge,titleEdge+r*.3,T.MathUtils.smoothstep(p,0,.3));
+   const y=T.MathUtils.lerp(startY,endY,fall);
+   pos.set((T.MathUtils.lerp(x,endX,fall*fall)-w/2)*unit,(h/2-y)*unit,0);
+  }else if(wheel){
+   pos.set((w/2-inset)*unit,(h/2-inset)*unit,0);
+  }else if(dock){
    const rect=dock.getBoundingClientRect();
-   const diameter=Math.min(rect.width,rect.height,h*.26);
    const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
-   die.scale.setScalar(diameter*unit/2.46);
-   const startY=h+diameter/2+6;
+   const startY=h+1.23*die.scale.x/unit+6;
    pos.set((x-w/2)*unit,(h/2-startY+(startY-y)*p)*unit,0);
+  }else if(!innerPage){
+   const x=w-inset-(w/2-inset)*grow;
+   const startY=small?inset:Math.min(h-inset,.145*w+radius);
+   const y=startY+(h/2-startY)*(1-Math.pow(1-p,1.35));
+   pos.set((x-w/2)*unit,(h/2-y)*unit,0);
   }else{
-   // The reference homepage pins the center to the upper-left corner.
-   die.scale.setScalar(small?.75:1);
-   pos.set((50-w/2)*unit,(h/2-(small?0:50))*unit,0);
+   const x=small?w-inset:inset;
+   pos.set((x-w/2)*unit,(h/2-top)*(1-2*p)*unit,0);
   }
   if(!reduce.matches){
-   roll(pos.x-die.position.x,pos.y-die.position.y-(scroll-prev)*unit);
-   inertia.y-=Math.max(-.14,Math.min(.14,wheelImpulse*unit*.04));wheelImpulse=0;
+   const pageShift=innerPage&&!dock?0:(scroll-prev)*unit;
+   if(!wheel)roll(pos.x-die.position.x,pos.y-die.position.y-pageShift);
    roll(inertia.x,inertia.y);inertia.multiplyScalar(Math.exp(-3*dt));
-   if(!drag){die.rotation.x+=dt*.2;die.rotation.z+=dt*.2}
+   if(!drag){die.rotation.x+=dt*(wheel?.85:.2);die.rotation.z+=dt*.2}
   }
   die.quaternion.normalize();
   prev=scroll;die.position.copy(pos);
+  camera.position.x=pos.x;
+  camera.position.y=pos.y;
+  const left=Math.round((w-size)/2+pos.x/unit);
+  const upper=Math.round((h-size)/2-pos.y/unit);
+  if(listActive()){
+   canvas.style.translate='none';
+   canvas.style.left=left+'px';
+   canvas.style.top=upper+'px';
+  }else{
+   canvas.style.left='';
+   canvas.style.top='';
+   canvas.style.translate=`${left}px ${upper}px`;
+  }
   const t=innerPage||reduce.matches?1:Math.min(1,(now-start)/2000);
   const enter=t===1?1:t<.5?Math.pow(2,20*t-10)/2:1-Math.pow(2,10-20*t)/2;
-  mesh.material.opacity=enter;mesh.scale.setScalar(.5+enter*.5);
+  mesh.material.opacity=enter;
   mesh.rotation.y=-5*enter;mesh.rotation.x=2*enter;mesh.position.z=-2*(1-enter);
   if(!dock||p>.0001||canvas.dataset.visible==="yes")renderer.render(scene,camera);
   canvas.dataset.visible=!dock||p>.0001?"yes":"no";

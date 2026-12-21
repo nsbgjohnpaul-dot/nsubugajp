@@ -1,52 +1,74 @@
 const siteHeader = document.querySelector('.site-header');
-const mobileNavSource = siteHeader?.querySelector(':scope > nav') ?? document.querySelector('.home-menu nav');
-if (siteHeader && mobileNavSource && typeof HTMLDialogElement !== 'undefined' && 'showModal' in HTMLDialogElement.prototype) {
-  const menu = document.createElement('dialog');
-  menu.className = 'home-mobile-menu';
-  menu.id = 'home-mobile-menu';
-  menu.setAttribute('aria-labelledby', 'home-mobile-menu-title');
-  menu.innerHTML = `
-    <div class="mobile-menu-heading">
-      <h2 id="home-mobile-menu-title">Menu</h2>
-      <form method="dialog"><button autofocus>Close</button></form>
-    </div>
-    <nav aria-label="Main navigation"></nav>
-  `;
+if (siteHeader && 'showPopover' in HTMLElement.prototype) {
+  const desktopNav = siteHeader.querySelector(':scope > nav');
+  if (desktopNav) {
+    const menu = document.createElement('nav');
+    menu.className = 'home-mobile-menu';
+    menu.id = 'home-mobile-menu';
+    menu.setAttribute('popover', 'auto');
+    menu.setAttribute('aria-labelledby', 'home-mobile-menu-title');
 
-  const links = menu.querySelector('nav');
-  const home = document.createElement('a');
-  home.href = 'index.html';
-  home.textContent = 'Home';
-  if (document.body.classList.contains('page-home')) home.setAttribute('aria-current', 'page');
-  links.append(home, ...Array.from(mobileNavSource.querySelectorAll('a:not([href="index.html"])'), link => link.cloneNode(true)));
+    const title = document.createElement('h2');
+    title.id = 'home-mobile-menu-title';
+    title.textContent = 'Menu';
+    menu.append(title);
+    for (const link of desktopNav.querySelectorAll('a')) {
+      menu.append(link.cloneNode(true));
+    }
 
-  const toggle = document.createElement('button');
-  toggle.className = 'home-menu-launch';
-  toggle.type = 'button';
-  toggle.textContent = 'Menu';
-  toggle.setAttribute('aria-haspopup', 'dialog');
-  toggle.setAttribute('aria-controls', menu.id);
-  toggle.setAttribute('aria-expanded', 'false');
-  toggle.addEventListener('click', () => {
-    menu.showModal();
-    toggle.setAttribute('aria-expanded', 'true');
-  });
-  menu.addEventListener('close', () => {
-    toggle.setAttribute('aria-expanded', 'false');
-    if (toggle.getClientRects().length) toggle.focus();
-  });
-  const mobileNavigation = matchMedia('(max-width: 800px)');
-  mobileNavigation.addEventListener('change', () => {
-    if (!mobileNavigation.matches && menu.open) menu.close();
-  });
-
-  siteHeader.append(toggle);
-  siteHeader.after(menu);
+    const toggle = document.createElement('button');
+    toggle.className = 'home-menu-launch';
+    toggle.type = 'button';
+    toggle.setAttribute('popovertarget', menu.id);
+    toggle.setAttribute('aria-label', 'Toggle menu');
+    const icon = document.createElement('span');
+    icon.setAttribute('aria-hidden', 'true');
+    toggle.append(icon);
+    siteHeader.append(toggle);
+    siteHeader.after(menu);
+  }
   siteHeader.classList.add('has-mobile-nav');
 }
 
+document.querySelectorAll('.site-header nav a, .home-mobile-menu a, .home-menu nav a, .home-menu-details a, .home-menu-contact').forEach(link => {
+  const labelNode = link.lastChild;
+  if (labelNode?.nodeType !== Node.TEXT_NODE) return;
+  const label = labelNode.textContent.trim();
+  const viewport = document.createElement('span');
+  viewport.className = 'menu-roll';
+  const track = document.createElement('span');
+  track.className = 'menu-roll-track';
+  track.textContent = label;
+  const copy = document.createElement('span');
+  copy.className = 'menu-roll-copy';
+  copy.setAttribute('aria-hidden', 'true');
+  copy.dataset.label = label;
+  track.append(copy);
+  viewport.append(track);
+  labelNode.replaceWith(viewport);
+});
+
 const clock = document.querySelector('[data-clock]');
 const contactDate = document.querySelector('.contact-date');
+const caseVideo = document.querySelector('.case-type-specimen[data-src]');
+if (caseVideo) {
+  function playCaseVideo() {
+    if (!caseVideo.hasAttribute('src')) caseVideo.src = caseVideo.dataset.src;
+    caseVideo.play()?.catch(error => {
+      if (error.name === 'NotAllowedError') caseVideo.controls = true;
+    });
+  }
+
+  if (typeof IntersectionObserver === 'function') {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) playCaseVideo();
+      else caseVideo.pause();
+    });
+    observer.observe(caseVideo);
+  } else {
+    playCaseVideo();
+  }
+}
 const kampalaTimeZone = 'Africa/Kampala';
 const clockFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: kampalaTimeZone,
@@ -129,66 +151,6 @@ document.addEventListener('click', event => {
   const control = event.target.closest('a, button, input[type="button"], input[type="submit"], [role="button"]');
   if (control && !control.disabled) playClick();
 });
-const writingsLink = document.querySelector('.about-main .approach-link');
-const writingsDialog = document.querySelector('.writings-dialog');
-if (writingsLink && writingsDialog) {
-  const folder = writingsDialog.querySelector('.writings-folder');
-  const tabs = [...folder.querySelectorAll('.writings-tab')];
-  const documents = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
-  const paper = folder.querySelector('.writings-paper');
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let page = 0;
-  let paperAnimation;
-
-  function showWriting(position) {
-    const previousPage = page;
-    page = Math.max(0, Math.min(documents.length, position));
-    folder.toggleAttribute('data-open', page > 0);
-    documents.forEach((documentPage, index) => { documentPage.hidden = index !== page - 1; });
-    tabs.forEach((tab, index) => {
-      if (index === page - 1) tab.setAttribute('aria-current', 'true');
-      else tab.removeAttribute('aria-current');
-    });
-    if (page === previousPage) return;
-    paperAnimation?.cancel();
-    if (page) paper.scrollTop = 0;
-    if (page && previousPage && !reducedMotion.matches) {
-      paperAnimation = paper.animate(
-        [{ transform: 'var(--paper-stowed)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-        { duration: 750, easing: 'cubic-bezier(.22, .75, .22, 1)' }
-      );
-    }
-  }
-
-  function turnPage() {
-    showWriting(page === documents.length ? 0 : page + 1);
-  }
-
-  folder.querySelector('.writings-cover').addEventListener('click', turnPage);
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => showWriting(index + 1));
-  });
-  writingsDialog.addEventListener('click', event => {
-    if (event.target === writingsDialog) writingsDialog.close();
-  });
-  writingsDialog.addEventListener('keydown', event => {
-    if (event.target !== folder) return;
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      turnPage();
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault();
-      showWriting(page + (event.key === 'ArrowRight' ? 1 : -1));
-    }
-  });
-
-  writingsLink.addEventListener('click', event => {
-    event.preventDefault();
-    showWriting(0);
-    writingsDialog.showModal();
-  });
-  if (['#writings', '#approach'].includes(location.hash)) writingsDialog.showModal();
-}
 
 const ideaBoard = document.querySelector('.idea-board');
 if (ideaBoard) {
@@ -205,7 +167,6 @@ if (ideaBoard) {
   };
   const projectList = document.querySelector('.idea-project-list');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const desktopCube = matchMedia('(min-width: 801px)');
 
   const artworks = [...ideaBoard.querySelector('.idea-artworks').content.querySelectorAll('img')];
   const projectWheel = projectList.closest('aside');
@@ -217,7 +178,7 @@ if (ideaBoard) {
   let lastWheelFrameTime = 0;
   let wheelRows = [];
   let measuredWheelHeight = 0;
-  let centeringProject = false;
+  let lastCubeScrollTop;
   let wheelDrag = null;
   let suppressWheelClick = false;
   let centeredProject;
@@ -229,7 +190,7 @@ if (ideaBoard) {
       button.removeAttribute('data-highlighted');
       button.setAttribute('aria-pressed', 'false');
     }
-    activeArtwork = id;
+    activeArtwork = activeArtwork === id ? undefined : id;
     for (const button of artworkButtons.get(activeArtwork) || []) {
       button.setAttribute('data-highlighted', '');
       button.setAttribute('aria-pressed', 'true');
@@ -241,6 +202,10 @@ if (ideaBoard) {
     if (!radius) return;
     const curveRadius = radius * 2.45;
     const scrollTop = projectWheel.scrollTop;
+    let cubeDelta = scrollTop - (lastCubeScrollTop ?? scrollTop);
+    if (wheelCycleHeight && Math.abs(cubeDelta) > wheelCycleHeight / 2) {
+      cubeDelta -= Math.round(cubeDelta / wheelCycleHeight) * wheelCycleHeight;
+    }
     let center = scrollTop + radius;
     // Keep a full cycle on either side so recycling never exposes an end.
     if (wheelCycleHeight && (center < wheelCycleStart - wheelCycleHeight ||
@@ -256,6 +221,7 @@ if (ideaBoard) {
       }
       center = projectWheel.scrollTop + radius;
     }
+    lastCubeScrollTop = projectWheel.scrollTop;
     let nearest;
     let nearestDistance = Infinity;
     for (const { item, middle, height } of wheelRows) {
@@ -274,58 +240,68 @@ if (ideaBoard) {
       centeredProject?.removeAttribute('data-centered');
       nearest?.setAttribute('data-centered', '');
       centeredProject = nearest;
+      if (nearest && document.body.dataset.view === 'wheel' && !smallIdea.matches) {
+        displayArtwork(nearest.dataset.artwork);
+      }
     }
-    const artwork = artworks.find(image => image.dataset.artwork === nearest?.dataset.artwork);
-    if (desktopCube.matches && artwork && !centeringProject && artwork.dataset.artwork !== activeArtwork) {
-      presentProject(artwork, Boolean(activeArtwork));
+    if (cubeDelta) {
+      ideaBoard.dispatchEvent(new CustomEvent('idea-wheel-move', { detail: cubeDelta / (radius * 2) }));
     }
   }
 
   const editions = { '01': 'Smoke Study', '03': 'Label Detail', '05': 'Studio Light', '06': 'Label Study', '07': 'Bottle Study' };
-
-  function artworkDetail(artwork) {
-    const id = artwork.dataset.artwork;
-    const [name, description] = projects[id];
-    const label = editions[id] ? name + ' · ' + editions[id] : name;
-    return { src: artwork.getAttribute('src'), label, description };
-  }
-
-  function presentProject(artwork, shuffle) {
-    selectProject(artwork.dataset.artwork);
-    ideaBoard.dispatchEvent(new CustomEvent('idea-artwork-select', {
-      detail: { ...artworkDetail(artwork), shuffle },
-    }));
-  }
-
-  function centerProject(item, artwork) {
-    centeringProject = true;
-    wheelTarget = null;
-    projectWheel.scrollTo({
-      top: item.offsetTop + (item.offsetHeight - projectWheel.clientHeight) / 2,
-      behavior: reducedMotion.matches ? 'auto' : 'smooth',
-    });
-    if (activeArtwork !== artwork.dataset.artwork) presentProject(artwork, true);
-  }
-
-  let mobileProjectIndex = 0;
-  ideaBoard.addEventListener('idea-artwork-step', ({ detail: direction }) => {
-    if (desktopCube.matches) {
-      const index = artworks.findIndex(artwork => artwork.dataset.artwork === activeArtwork);
-      const artwork = artworks[(index + direction + artworks.length) % artworks.length];
-      const center = projectWheel.scrollTop + projectWheel.clientHeight / 2;
-      const row = wheelRows.reduce((closest, candidate) => {
-        if (candidate.item.dataset.artwork !== artwork.dataset.artwork) return closest;
-        return !closest || Math.abs(candidate.middle - center) < Math.abs(closest.middle - center)
-          ? candidate : closest;
-      }, undefined);
-      if (row) centerProject(row.item, artwork);
-      return;
+  const caption = ideaBoard.querySelector('.idea-caption');
+  const viewButtons = document.querySelectorAll('.idea-views button');
+  const smallIdea = matchMedia('(max-width:800px)');
+  let faceId = '01';
+  function showCaption(id) {
+    if (caption.dataset.artwork === id) return;
+    caption.dataset.artwork = id;
+    caption.textContent = projects[id][0];
+    if (editions[id]) {
+      const edition = document.createElement('small');
+      edition.textContent = editions[id];
+      caption.append(edition);
     }
-    mobileProjectIndex = (mobileProjectIndex + direction + artworks.length) % artworks.length;
-    ideaBoard.dispatchEvent(new CustomEvent('idea-artwork-select', {
-      detail: { ...artworkDetail(artworks[mobileProjectIndex]), shuffle: direction !== 0 },
-    }));
+  }
+  ideaBoard.addEventListener('idea-face', event => {
+    faceId = event.detail;
+    showCaption(faceId);
   });
+  function displayArtwork(id) {
+    const [name, description] = projects[id];
+    if (activeArtwork !== id) selectProject(id);
+    ideaBoard.dispatchEvent(new CustomEvent('idea-artwork-select', {
+      detail: { id, src: artworks.find(a => a.dataset.artwork === id).getAttribute('src'),
+        label: editions[id] ? name + ' · ' + editions[id] : name, description }
+    }));
+  }
+  function setIdeaView(view, chosenId) {
+    if (document.body.dataset.view === view) return;
+    cancelAnimationFrame(wheelFrame);
+    wheelFrame = 0;
+    wheelTarget = null;
+    const previous = document.body.dataset.view;
+    document.body.dataset.view = view;
+    for (const button of viewButtons) button.setAttribute('aria-pressed', String(button.dataset.view === view));
+    if (view === 'wheel') {
+      const currentFace = faceId;
+      measureProjectWheel();
+      if (previous) {
+        const row = wheelRows.find(r => r.item.dataset.artwork === currentFace && !r.item.hasAttribute('aria-hidden'));
+        if (row) {
+          projectWheel.scrollTop = row.middle - projectWheel.clientHeight / 2;
+          lastCubeScrollTop = projectWheel.scrollTop;
+          updateProjectWheel();
+          if (!smallIdea.matches) displayArtwork(currentFace);
+        }
+      }
+    } else if (previous) {
+      displayArtwork(chosenId || centeredProject?.dataset.artwork || faceId);
+    }
+    ideaBoard.dispatchEvent(new Event('idea-view-change'));
+  }
+  viewButtons.forEach(button => button.addEventListener('click', () => setIdeaView(button.dataset.view)));
 
   const cycleCount = 5;
   const middleCycle = Math.floor(cycleCount / 2);
@@ -355,13 +331,25 @@ if (ideaBoard) {
     item.append(button);
     wheelItems.append(item);
 
-    button.addEventListener('click', () => centerProject(item, artwork));
+    button.addEventListener('click', () => {
+      if (smallIdea.matches) {
+        setIdeaView('cube', id);
+        viewButtons[0].focus({preventScroll:true});
+        return;
+      }
+      wheelTarget = null;
+      projectWheel.scrollTo({
+        top: item.offsetTop + (item.offsetHeight - projectWheel.clientHeight) / 2,
+        behavior: reducedMotion.matches ? 'auto' : 'smooth',
+      });
+      displayArtwork(id);
+    });
   });
   projectList.append(wheelItems);
 
   const firstMiddleItem = projectList.children[middleCycle * artworks.length];
   const firstNextItem = projectList.children[(middleCycle + 1) * artworks.length];
-  const openingIndex = desktopCube.matches ? 5 % artworks.length : 0;
+  const openingIndex = matchMedia('(min-width: 801px)').matches ? 5 % artworks.length : 0;
   const openingItem = projectList.children[middleCycle * artworks.length + openingIndex];
   function measureProjectWheel() {
     if (!projectWheel.clientHeight) return;
@@ -386,6 +374,7 @@ if (ideaBoard) {
         wheelTarget += shift;
       }
     }
+    lastCubeScrollTop = projectWheel.scrollTop;
     updateProjectWheel();
     projectWheel.setAttribute('data-wheel-ready', '');
   }
@@ -406,11 +395,10 @@ if (ideaBoard) {
     else wheelTarget = null;
   }
 
-  document.addEventListener('wheel', event => {
-    if (event.ctrlKey || !projectWheel.clientHeight || reducedMotion.matches || wheelDrag?.moved) return;
+  projectWheel.addEventListener('wheel', event => {
+    if (event.ctrlKey || reducedMotion.matches || wheelDrag?.moved) return;
     const raw = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
     if (!raw) return;
-    centeringProject = false;
     event.preventDefault();
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? projectWheel.clientHeight : 1;
     moveProjectWheel(raw * unit);
@@ -428,7 +416,6 @@ if (ideaBoard) {
 
   projectWheel.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
-    centeringProject = false;
     cancelAnimationFrame(wheelFrame);
     wheelFrame = 0;
     wheelTarget = null;
@@ -475,15 +462,6 @@ if (ideaBoard) {
   projectWheel.addEventListener('scroll', () => {
     if (!wheelFrame) updateProjectWheel();
   }, { passive: true });
-  projectWheel.addEventListener('scrollend', () => { centeringProject = false; });
-  projectWheel.addEventListener('keydown', () => { centeringProject = false; });
-  desktopCube.addEventListener('change', ({ matches }) => {
-    if (!matches) return;
-    centeringProject = false;
-    measureProjectWheel();
-    const artwork = artworks.find(image => image.dataset.artwork === centeredProject?.dataset.artwork);
-    if (artwork) presentProject(artwork, false);
-  });
   if (typeof ResizeObserver === 'function') {
     const wheelResize = new ResizeObserver(measureProjectWheel);
     wheelResize.observe(projectWheel);
@@ -493,7 +471,15 @@ if (ideaBoard) {
   }
   document.fonts?.ready.then(measureProjectWheel);
   reducedMotion.addEventListener('change', measureProjectWheel);
-  measureProjectWheel();
+  ideaBoard.addEventListener('idea-cube-ready', () => {
+    if (centeredProject) displayArtwork(centeredProject.dataset.artwork);
+  });
+  function syncIdeaLayout() {
+    setIdeaView(smallIdea.matches ? 'cube' : 'wheel');
+  }
+  smallIdea.addEventListener('change', syncIdeaLayout);
+  syncIdeaLayout();
+  showCaption(faceId);
 }
 
 const themeToggle = document.querySelector('[data-theme-toggle]');

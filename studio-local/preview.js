@@ -1,6 +1,5 @@
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 for(const box of document.querySelectorAll('.slides-wrapper')){
- if(box.children.length<2){box.style.cursor='default';continue}
  let n=0;
  box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-label','Next photograph');
  box.onclick=()=>{box.children[n].className='slide hide';n=(n+1)%box.children.length;box.children[n].className='slide show';box.closest('.image2')?.querySelectorAll('.credits p').forEach((credit,i)=>{credit.hidden=i!==Number(n!==0)})};

@@ -2,9 +2,10 @@
   const stage = document.querySelector('.idea-cube-stage');
   const scene = stage.querySelector('.idea-cube-scene');
   const cube = stage.querySelector('.idea-cube');
+  if (typeof DOMMatrix !== 'function' || typeof DOMPoint !== 'function') return;
   const defaultLabel = scene.getAttribute('aria-label');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const mobileCube = matchMedia('(max-width: 800px)');
+  const cubeView = () => document.body.dataset.view === 'cube';
   const artworks = document.querySelector('.idea-artworks').content;
   const axes = ['X', 'Y', 'Z'];
   const signs = [-1, 1];
@@ -32,6 +33,7 @@
     down: cross(side.normal, side.right),
     image: artworks.querySelector(`[data-artwork="${side.id}"]`).getAttribute('src'),
   }));
+  const openingArtwork = new Set(['01', '02', '05']);
 
   // Build one closed solid from six squares, twelve edge bevels and
   // eight corner triangles. All coordinates are fractions of a cubie side.
@@ -139,7 +141,9 @@
       }
       const image = document.createElement('div');
       image.className = 'idea-cubie-texture';
-      const source = `url("${side.image}")`;
+      const source = openingArtwork.has(side.id)
+        ? `url("${side.image}")`
+        : `var(--cube-art-${side.id}, none)`;
       image.style.setProperty('--cube-art', side.normal[2] === 1 ? `var(--cube-front-art, ${source})` : source);
       image.style.transform = `translate(calc(var(--piece) * ${x}), calc(var(--piece) * ${y}))
         matrix(${d / determinant}, ${-b / determinant}, ${-c / determinant}, ${a / determinant}, 0, 0)`;
@@ -189,21 +193,11 @@
   ];
   const turnInterval = 750;
   const cycleDuration = turns.length * turnInterval;
-  const artworkOpeningTurns = [...openingTurns.slice(0, 6), openingTurns[7], openingTurns[10]];
-  const artworkClosingTurns = artworkOpeningTurns.slice().reverse()
-    .map(([axis, slice, direction]) => [axis, slice, -direction]);
-  // The two opposite layers commute, so the first closing move can use the other layer.
-  const artworkTurns = [
-    ...artworkOpeningTurns, artworkClosingTurns[1], artworkClosingTurns[0], ...artworkClosingTurns.slice(2),
-  ];
-  const artworkCycleDuration = artworkTurns.length * turnInterval;
-  const artworkShuffleDuration = 1800;
   let turnIndex = -1;
   let moving = [];
 
   function turnAt(index) {
-    const sequence = pendingArtwork ? artworkTurns : turns;
-    return sequence[((index % sequence.length) + sequence.length) % sequence.length];
+    return turns[((index % turns.length) + turns.length) % turns.length];
   }
 
   function layerAt(index) {
@@ -230,11 +224,10 @@
   }
 
   function pose(time) {
-    const duration = pendingArtwork ? artworkCycleDuration : cycleDuration;
-    const phase = time / duration * 2 * Math.PI;
-    const x = -24 + 7 * Math.sin(phase + .4);
-    const y = -32 + 35 * Math.sin(phase);
-    const z = -20 + 6 * Math.sin(phase + .9);
+    const phase = time / cycleDuration * 2 * Math.PI;
+    const x = -8 - 14 * Math.sin(phase * 2);
+    const y = -10 + 360 * time / cycleDuration;
+    const z = -12 * Math.sin(phase);
     cube.style.transform = `rotateZ(${z}deg) rotateX(${x}deg) rotateY(${y}deg)`;
 
     const index = Math.floor(time / turnInterval);
@@ -259,35 +252,61 @@
   }
 
   let elapsed = 0;
-  let shuffleTarget = 0;
-  let shuffleFrame = 0;
-  let lastShuffleFrame = 0;
+  let selectedTravel = 0;
   let selected = false;
-  let pendingArtwork;
   let presentation;
+  let resumeAt = 0;
+  let blendBack = false;
   const board = stage.closest('.idea-board');
+  let remainingArtworkLoaded = false;
+  function loadRemainingArtwork() {
+    if (remainingArtworkLoaded) return;
+    remainingArtworkLoaded = true;
+    for (const side of artworkSides) {
+      if (!openingArtwork.has(side.id)) {
+        cube.style.setProperty(`--cube-art-${side.id}`, `url("${side.image}")`);
+      }
+    }
+  }
+  function scheduleRemainingArtwork() {
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(loadRemainingArtwork, { timeout: 1200 });
+    } else {
+      setTimeout(loadRemainingArtwork, 250);
+    }
+  }
+  if (document.readyState === 'complete') scheduleRemainingArtwork();
+  else window.addEventListener('load', scheduleRemainingArtwork, { once: true });
+
   let drag;
+  let frontArtwork = '01';
+  function reportFace(matrix) {
+    const facing = side => dot(side.normal, [matrix.m13, matrix.m23, matrix.m33]);
+    const face = artworkSides.reduce((best, side) => facing(side) > facing(best) ? side : best);
+    const id = face.id === '01' ? frontArtwork : face.id;
+    board.dispatchEvent(new CustomEvent('idea-face', { detail: id }));
+  }
   function rotateCube(x, y) {
-    if (pendingArtwork) return;
-    stopShuffle();
+    resumeAt = performance.now() + 1800;
+    blendBack = true;
+    loadRemainingArtwork();
     presentation?.cancel();
     const current = new DOMMatrix(cube.style.transform);
-    cube.style.transform = new DOMMatrix().rotateSelf(x, y).multiplySelf(current).toString();
+    const rotation = new DOMMatrix().rotateSelf(x, y).multiplySelf(current);
+    cube.style.transform = rotation.toString();
+    reportFace(rotation);
   }
 
   stage.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, touch: event.pointerType === 'touch' };
+    if (!cubeView() || !event.isPrimary || event.button !== 0) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
     stage.setPointerCapture(event.pointerId);
     stage.setAttribute('data-dragging', '');
   });
 
   stage.addEventListener('pointermove', event => {
     if (drag?.id !== event.pointerId) return;
-    const x = event.clientX - drag.x;
-    const y = drag.y - event.clientY;
-    if (drag.touch && Math.abs(y) >= Math.abs(x)) return;
-    rotateCube(drag.touch ? 0 : y * .55, x * .55);
+    rotateCube((drag.y - event.clientY) * .55, (event.clientX - drag.x) * .55);
     drag.x = event.clientX;
     drag.y = event.clientY;
   });
@@ -303,155 +322,106 @@
   stage.addEventListener('lostpointercapture', finishDrag);
 
   stage.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-      event.preventDefault();
-      stepArtwork(event.key === 'ArrowDown' ? 1 : -1);
-      return;
-    }
-    const rotation = { ArrowLeft: [0, -15], ArrowRight: [0, 15] }[event.key];
+    if (!cubeView() || event.altKey || event.ctrlKey || event.metaKey) return;
+    const rotation = { ArrowUp: [15, 0], ArrowDown: [-15, 0], ArrowLeft: [0, -15], ArrowRight: [0, 15] }[event.key];
     if (!rotation) return;
     event.preventDefault();
     rotateCube(...rotation);
   });
 
   function updateCubeControls() {
-    stage.tabIndex = 0;
-    stage.setAttribute('aria-description', mobileCube.matches
-      ? 'Swipe vertically or use the up and down arrow keys to browse projects. Drag sideways or use the left and right arrow keys to rotate the cube.'
-      : 'Scroll or use the up and down arrow keys to browse projects. Drag or use the left and right arrow keys to rotate the cube.');
-  }
-
-  function stopShuffle() {
-    cancelAnimationFrame(shuffleFrame);
-    shuffleFrame = 0;
-  }
-
-  function animateShuffle(now) {
-    const step = Math.min(now - lastShuffleFrame, 50);
-    const previousElapsed = elapsed;
-    const speed = pendingArtwork ? artworkCycleDuration / artworkShuffleDuration : 2.5;
-    elapsed = Math.min(shuffleTarget, elapsed + step * speed);
-    lastShuffleFrame = now;
-    pose(elapsed);
-    const midpoint = shuffleTarget - artworkCycleDuration / 2;
-    if (pendingArtwork && previousElapsed < midpoint && elapsed >= midpoint) {
-      setFrontArtwork(pendingArtwork);
+    if (cubeView()) {
+      stage.tabIndex = 0;
+      stage.setAttribute('aria-description', 'Drag or use the arrow keys to rotate the artwork cube.');
+    } else {
+      if (drag && stage.hasPointerCapture(drag.id)) stage.releasePointerCapture(drag.id);
+      drag = undefined;
+      stage.removeAttribute('data-dragging');
+      stage.removeAttribute('tabindex');
+      stage.removeAttribute('aria-description');
     }
-    shuffleFrame = elapsed < shuffleTarget ? requestAnimationFrame(animateShuffle) : 0;
-    if (!shuffleFrame && pendingArtwork) showArtwork(pendingArtwork);
   }
 
-  function stepArtwork(direction) {
-    board.dispatchEvent(new CustomEvent('idea-artwork-step', { detail: direction }));
-  }
+  board.addEventListener('idea-view-change', updateCubeControls);
+  updateCubeControls();
 
-  let swipe;
-  document.addEventListener('touchstart', event => {
-    swipe = undefined;
-    if (!mobileCube.matches || event.touches.length !== 1) return;
-    const touch = event.touches[0];
-    swipe = { id: touch.identifier, x: touch.clientX, y: touch.clientY };
-  }, { passive: true });
-
-  function checkSwipe(event) {
-    if (!swipe || !mobileCube.matches) return;
-    const touch = Array.from(event.changedTouches).find(item => item.identifier === swipe.id);
-    if (!touch) return;
-    const x = touch.clientX - swipe.x;
-    const y = swipe.y - touch.clientY;
-    if (Math.abs(y) < 36 || Math.abs(y) <= Math.abs(x)) return;
-    swipe = undefined;
-    stepArtwork(Math.sign(y));
-  }
-
-  document.addEventListener('touchmove', checkSwipe, { passive: true });
-  document.addEventListener('touchend', event => {
-    checkSwipe(event);
-    swipe = undefined;
-  }, { passive: true });
-  document.addEventListener('touchcancel', () => { swipe = undefined; }, { passive: true });
-
-  let lastWheelTime = -Infinity;
-  let lastWheelDirection = 0;
-  document.addEventListener('wheel', event => {
-    if (!mobileCube.matches || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-    const direction = Math.sign(event.deltaY);
-    if (event.timeStamp - lastWheelTime > 140 || direction !== lastWheelDirection) stepArtwork(direction);
-    lastWheelTime = event.timeStamp;
-    lastWheelDirection = direction;
-  }, { passive: true });
-
-  reducedMotion.addEventListener('change', () => {
-    if (!reducedMotion.matches) return;
-    if (pendingArtwork) showArtwork(pendingArtwork);
-    else stopShuffle();
+  board.addEventListener('idea-wheel-move', ({ detail }) => {
+    if (reducedMotion.matches) return;
+    loadRemainingArtwork();
+    if (selected) {
+      resumeAt = performance.now() + 1200;
+      blendBack = true;
+      presentation?.cancel();
+      selectedTravel += detail;
+      cube.style.transform = `rotateX(${-8 + 8 * Math.sin(selectedTravel * 3)}deg) rotateY(${-10 + 16 * Math.sin(selectedTravel * 3)}deg)`;
+    } else {
+      elapsed += detail * turnInterval * 3;
+      pose(elapsed);
+    }
   });
 
   board.addEventListener('idea-artwork-select', ({ detail }) => {
-    if (detail?.shuffle && !reducedMotion.matches) {
-      presentation?.cancel();
-      pendingArtwork = detail;
-      if (!shuffleFrame) {
-        // Finish a complete scramble and its inverse so the new image aligns.
-        shuffleTarget = (Math.floor(elapsed / artworkCycleDuration) + 1) * artworkCycleDuration;
-        lastShuffleFrame = performance.now();
-        shuffleFrame = requestAnimationFrame(animateShuffle);
-      }
-      return;
-    }
-    showArtwork(detail);
-  });
-
-  function setFrontArtwork(detail) {
-    cube.style.setProperty('--cube-front-art', `url("${detail.src}")`);
-  }
-
-  function showArtwork(detail) {
-    const wasShuffling = Boolean(pendingArtwork);
-    pendingArtwork = undefined;
     const wasSelected = selected;
     const from = getComputedStyle(cube).transform;
     presentation?.cancel();
-    stopShuffle();
     selected = Boolean(detail);
+    frontArtwork = detail?.id || '01';
+    board.dispatchEvent(new CustomEvent('idea-face', { detail: frontArtwork }));
+    selectedTravel = 0;
     cube.toggleAttribute('data-artwork-selected', selected);
     if (!selected) {
       cube.style.removeProperty('--cube-front-art');
       scene.setAttribute('aria-label', defaultLabel);
-      pose(elapsed);
+      pose(0);
       return;
     }
 
-    if (!wasShuffling || elapsed !== shuffleTarget) {
+    resumeAt = performance.now() + 1800;
+    blendBack = true;
+    if (!wasSelected || elapsed !== 0) {
       for (const piece of cubies) {
         piece.position = piece.initialPosition;
         piece.orientation = new DOMMatrix();
         placePiece(piece);
         piece.element.style.rotate = '';
       }
+      elapsed = 0;
+      turnIndex = -1;
+      moving = [];
     }
-    elapsed = 0;
-    turnIndex = -1;
-    moving = [];
-    setFrontArtwork(detail);
+    cube.style.setProperty('--cube-front-art', `url("${detail.src}")`);
     scene.setAttribute('aria-label', `${detail.label}. ${detail.description}`);
     const to = 'rotateX(-8deg) rotateY(-10deg)';
     cube.style.transform = to;
-    if ((!wasSelected || wasShuffling) && !reducedMotion.matches) {
+    if (!wasSelected && !reducedMotion.matches) {
       presentation = cube.animate([{ transform: from }, { transform: to }], {
         duration: 450,
         easing: 'ease-out',
       });
     }
-  }
+  });
 
   pose(0);
   cube.append(cubePieces);
-  mobileCube.addEventListener('change', () => {
-    updateCubeControls();
-    if (mobileCube.matches) stepArtwork(0);
-  });
-  updateCubeControls();
-  if (mobileCube.matches) stepArtwork(0);
+  board.dispatchEvent(new Event('idea-cube-ready'));
+
+  const mobile = matchMedia('(max-width:800px)');
+  let previous = performance.now();
+  function revolve(now) {
+    requestAnimationFrame(revolve);
+    const delta = Math.min(50, now - previous);
+    previous = now;
+    if (reducedMotion.matches || document.hidden || drag || now < resumeAt ||
+        (mobile.matches && !cubeView())) return;
+    const from = blendBack && getComputedStyle(cube).transform;
+    elapsed += delta * .75;
+    pose(elapsed);
+    if (blendBack) {
+      blendBack = false;
+      presentation = cube.animate([{ transform: from }, { transform: cube.style.transform }],
+        { duration: 450, easing: 'ease-out' });
+    }
+    if (cubeView()) reportFace(new DOMMatrix(cube.style.transform));
+  }
+  requestAnimationFrame(revolve);
 })();

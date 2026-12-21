@@ -1,0 +1,43 @@
+body.page-portfolio-detail {
+  height: auto;
+  overflow-y: auto;
+  display: block;
+}
+.project-detail { color: var(--ink); font-family: Geist, sans-serif; }
+.project-detail header {
+  margin: 1rem 5.4vw 4vw;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: baseline;
+}
+.project-detail a { color: inherit; text-decoration: none; }
+.project-detail a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.project-detail h1 {
+  grid-column: 1 / -1;
+  margin: .35em 0 .16em;
+  font: 500 clamp(42px, 8.5vw, 165px)/.97 Geist, sans-serif;
+  letter-spacing: -.075em;
+}
+.project-client { margin: 0; font-size: clamp(18px, 2vw, 38px); letter-spacing: -.04em; }
+.project-source { justify-self: end; }
+.project-source, .back-projects { font-size: 14px; }
+.project-media {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 1vw;
+}
+.project-media > * { display: block; width: 100%; height: auto; }
+.project-media :is(.case-hero, .wide, video) { grid-column: 1 / -1; }
+.project-media video { max-height: 85vh; background: #111; }
+.project-next {
+  display: block;
+  padding: 8vw 5.4vw;
+  font-size: clamp(24px, 4vw, 84px);
+  letter-spacing: -.055em;
+}
+@media (max-width:800px) {
+  .project-media { grid-template-columns: 1fr; }
+  .project-detail header { margin-bottom: 28px; }
+  .project-detail h1 { margin-block: .6em .35em; }
+}

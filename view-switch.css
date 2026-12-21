@@ -1,0 +1,26 @@
+.view-switch {
+  position: fixed;
+  z-index: 21;
+  left: var(--location-inset);
+  bottom: var(--footer-baseline);
+  width: max-content;
+  display: flex;
+  padding: 2px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 7%), 0 1px 3px rgb(0 0 0 / 8%);
+}
+.view-switch button {
+  background: transparent;
+  color: #171717;
+  border: 0;
+  border-radius: 4px;
+  padding: 0 13px;
+  min-height: 36px;
+  font: 400 11px/1 var(--font-body);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.view-switch button:hover { background: #f6f6f6; }
+.view-switch button[aria-pressed="true"] { background: #ebebeb; font-weight: 500; }
+.view-switch button:focus-visible { outline: 2px solid #333; outline-offset: -2px; }

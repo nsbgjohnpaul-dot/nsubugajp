@@ -2,44 +2,160 @@
   const gallery = document.querySelector('[data-work-gallery]');
   if (!gallery) return;
   const stage = gallery.querySelector('.work-gallery-stage');
-  const cards = [...gallery.querySelectorAll('.work-gallery-card')];
-  const filters = gallery.querySelector('.work-filters');
-  const categories = {
-    Africa: 'Editorial',
-    'Body & Soil': 'Food & drink',
-    '27 Guns Pop Beer': 'Food & drink',
-    Traveltime: 'Travel',
-  };
+  const { projects, logos } = window.workCatalog;
+  const cards = projects.map((project, index) => {
+    const card = document.createElement('article');
+    card.className = 'work-gallery-card';
+    card.dataset.title = project.title;
+    card.setAttribute('role','group');
+    card.setAttribute('aria-label', 'Project ' + (index + 1) + ' of ' + projects.length);
+    const link = document.createElement('a');
+    link.className = 'work-artwork';
+    link.href = project.href;
+    link.draggable = false;
+    const image = new Image();
+    image.alt = project.title;
+    image.src = project.images[0];
+    image.draggable = false;
+    link.append(image);
+    card.append(link);
+    stage.append(card);
+    return card;
+  });
+  gallery.setAttribute('aria-label', 'Selected work, ' + cards.length + ' artworks');
+  const list = document.querySelector('.work-list');
+  const views = document.querySelectorAll('.work-views button');
+  const navigation = document.querySelector('.site-header nav');
+  const menuButton = document.querySelector('.home-menu-launch');
+  function spaceBelowHeader() {
+    const desktop = navigation.offsetHeight > 0;
+    const controls = desktop ? navigation : menuButton;
+    const bottom = controls.getBoundingClientRect().bottom;
+    const top = parseFloat(getComputedStyle(list).top);
+    list.style.setProperty('--project-header-gap', Math.max(0, bottom + (desktop ? 40 : 28) - top) + 'px');
+  }
+  const headerObserver = new ResizeObserver(spaceBelowHeader);
+  headerObserver.observe(navigation);
+  if (menuButton) headerObserver.observe(menuButton);
+  window.addEventListener('resize', spaceBelowHeader);
+
+  function buildLogos() {
+    const section = document.createElement('li');
+    section.className = 'work-logos';
+    const panels = document.createElement('div');
+    panels.className = 'logo-panels';
+    for (let start = 0; start < logos.length; start += 7) {
+      const group = logos.slice(start, start + 7);
+      const button = document.createElement('button');
+      button.type = 'button';
+      const image = new Image();
+      const label = document.createElement('small');
+      let current = 0;
+      function show() {
+        const logo = group[current];
+        image.src = logo.image;
+        image.alt = '';
+        label.textContent = logo.name + '  ' + logo.year;
+        button.setAttribute('aria-label', label.textContent + ', change logo');
+      }
+      button.onclick = event => {
+        const previous = event.detail && event.clientX < button.getBoundingClientRect().left + button.clientWidth / 2;
+        current = (current + (previous ? -1 : 1) + group.length) % group.length;
+        show();
+      };
+      button.append(image, label);
+      panels.append(button);
+      show();
+    }
+    section.append(panels);
+    const title = document.createElement('strong');
+    title.textContent = 'Logo collection';
+    const caption = document.createElement('span');
+    caption.textContent = '2013–2026';
+    section.append(title, caption);
+    return section;
+  }
+
+  function buildList() {
+    const grid = list.querySelector('ol');
+    cards.forEach((card, index) => {
+      const project = projects[index];
+      const row = document.createElement('li');
+      row.classList.toggle('wide', project.wide);
+      const link = document.createElement('a');
+      link.href = project.href;
+      const cover = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = project.title;
+      const detail = document.createElement('span');
+      detail.textContent = project.client;
+      const image = card.querySelector('img').cloneNode();
+      image.alt = '';
+      cover.append(image);
+      if (project.images.length > 1) {
+        const alternate = new Image();
+        alternate.src = project.images[1];
+        alternate.alt = '';
+        cover.append(alternate);
+        card.querySelector('.work-artwork').append(alternate.cloneNode());
+      }
+      link.append(cover, title, detail);
+      const select = () => {
+        if (!gallery.hidden) return;
+        followPosition = false;
+        position = target = index;
+        updateSelection(index);
+      };
+      if (project.hero) {
+        const feature = document.createElement('a');
+        feature.href = project.href;
+        const picture = document.createElement('picture');
+        const source = document.createElement('source');
+        source.media = '(max-width: 767px)';
+        source.srcset = project.mobileHero || project.hero;
+        const hero = new Image();
+        hero.alt = project.title + ' — ' + project.client;
+        hero.src = project.hero;
+        picture.append(source, hero);
+        feature.append(picture, title.cloneNode(true), detail.cloneNode(true));
+        feature.addEventListener('click', select);
+        list.querySelector('.work-feature').append(feature);
+      }
+      link.addEventListener('focus', select);
+      link.addEventListener('pointerdown', select);
+      link.addEventListener('click', select);
+      link.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') select();
+      });
+      row.append(link);
+      grid.append(row);
+      if (index === 8 && logos.length) grid.append(buildLogos());
+    });
+  }
+  views.forEach(button => button.addEventListener('click', () => {
+    const showList = button.dataset.view === 'list';
+    if (openingAnimation || gallery.hidden === showList) return;
+    gallery.hidden = showList;
+    list.hidden = !showList;
+    for (const view of views) view.setAttribute('aria-pressed', String(view === button));
+    if (showList) {
+      spaceBelowHeader();
+      clearTimeout(wheelSettleTimer);
+      position = target = selected;
+      const item = list.querySelectorAll('li:not(.work-logos)')[selected];
+      list.scrollTop = selected < 2 ? 0 : item.offsetTop - 12;
+    } else {
+      if (mobileStack.matches) gallery.scrollTop = selected * scrollStep;
+      render();
+    }
+  }));
   const highlight = gallery.querySelector('.work-intro');
   const highlightToggle = highlight.querySelector('.work-highlight-toggle');
   const highlightDetails = highlight.querySelector('.work-highlight-details');
   const highlightLink = highlight.querySelector('.work-highlight-link');
   const highlightTitle = highlight.querySelector('[data-highlight-title]');
   const highlightArtwork = highlight.querySelector('[data-highlight-artwork]');
-  const highlightDate = highlight.querySelector('[data-highlight-date]');
-  const highlightAbout = highlight.querySelector('[data-highlight-about]');
-  const highlightDelivered = highlight.querySelector('[data-highlight-delivered]');
-  const highlightFormat = highlight.querySelector('[data-highlight-format]');
-  const highlightSkills = highlight.querySelector('[data-highlight-skills]');
-  // Sample copy for the project highlight layout.
-  const projectHighlights = {
-    'Body & Soil': {
-      date: '2026-09', dateLabel: 'SEPT 2026', about: 'Food innovation',
-      delivered: 'Packaging', format: 'System', skills: 'Brand strategy',
-    },
-    '27 Guns Pop Beer': {
-      date: '2026-06', dateLabel: 'JUNE 2026', about: 'Craft beer',
-      delivered: 'Can label', format: 'Mockups', skills: 'Illustration',
-    },
-    Africa: {
-      date: '2026-04', dateLabel: 'APR 2026', about: 'Culture in print',
-      delivered: 'Editorial', format: 'Toolkit', skills: 'Art direction',
-    },
-    Traveltime: {
-      date: '2026-02', dateLabel: 'FEB 2026', about: 'Travel planning',
-      delivered: 'Booking', format: 'Prototype', skills: 'UX design',
-    },
-  };
+  const highlightClient = highlight.querySelector('[data-highlight-client]');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const mobileStack = matchMedia('(max-width: 800px)');
   const scrollStep = 96;
@@ -58,21 +174,15 @@
   let highlightPinned = false;
   let followPosition = false;
   let wheelSettleTimer;
-  let activeCategory = 'All';
 
   function showHighlight(card) {
-    const project = projectHighlights[card.dataset.title];
+    const project = projects[selected];
     highlightLink.href = card.querySelector('.work-artwork').href;
     highlightLink.setAttribute('aria-label', `Open ${card.dataset.title} case study`);
     previousHighlightTap = undefined;
     highlightTitle.textContent = card.dataset.title;
     highlightArtwork.src = card.querySelector('.work-artwork img').getAttribute('src');
-    highlightDate.dateTime = project.date;
-    highlightDate.textContent = project.dateLabel;
-    highlightAbout.textContent = project.about;
-    highlightDelivered.textContent = project.delivered;
-    highlightFormat.textContent = project.format;
-    highlightSkills.textContent = project.skills;
+    highlightClient.textContent = project.client;
   }
 
   function updateSelection(index) {
@@ -93,7 +203,7 @@
 
   function paint(now = 0) {
     frameId = 0;
-    if (openingAnimation || activeCategory !== 'All') return;
+    if (openingAnimation) return;
     const elapsed = lastFrame ? Math.min(now - lastFrame, 40) : 16.67;
     lastFrame = now;
     const ease = reduceMotion.matches ? 1 : 1 - Math.exp(-elapsed / 140);
@@ -142,63 +252,21 @@
   }
   function step(direction) { go(Math.round(target) + direction); }
 
-  ['All', ...new Set(Object.values(categories))].forEach(category => {
-    const matching = cards.filter(card => category === 'All' || categories[card.dataset.title] === category);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = category;
-    button.setAttribute('aria-pressed', String(category === activeCategory));
-    const count = document.createElement('sup');
-    count.textContent = matching.length;
-    button.append(' ', count);
-    filters.append(button);
-
-    button.addEventListener('click', () => {
-      if (category === activeCategory || openingAnimation) return;
-      activeCategory = category;
-      clearTimeout(wheelSettleTimer);
-      for (const filter of filters.children) filter.setAttribute('aria-pressed', String(filter === button));
-      const filtered = category !== 'All';
-      gallery.toggleAttribute('data-filtered', filtered);
-      stage.scrollTop = 0;
-      cards.forEach(card => {
-        const visible = matching.includes(card);
-        card.hidden = !visible;
-        if (filtered) card.querySelector('.work-artwork').tabIndex = visible ? 0 : -1;
-      });
-      if (filtered) {
-        setHighlightExpanded(false);
-        highlightPinned = false;
-        showHighlight(matching[0]);
-      } else {
-        showHighlight(cards[selected]);
-        cards.forEach((card, index) => {
-          card.querySelector('.work-artwork').tabIndex = index === selected ? 0 : -1;
-        });
-        followPosition = false;
-        position = target = selected;
-        if (mobileStack.matches) gallery.scrollTop = selected * scrollStep;
-        render();
-      }
-    });
-  });
-  filters.hidden = false;
-
   gallery.addEventListener('scroll', () => {
-    if (!mobileStack.matches || activeCategory !== 'All' || openingAnimation) return;
+    if (gallery.hidden || !mobileStack.matches || openingAnimation) return;
     position = target = clamp(gallery.scrollTop / scrollStep);
     followPosition = true;
     render();
   }, { passive: true });
 
   gallery.addEventListener('scrollend', () => {
-    if (!mobileStack.matches || activeCategory !== 'All' || openingAnimation) return;
+    if (!mobileStack.matches || openingAnimation) return;
     const top = Math.round(gallery.scrollTop / scrollStep) * scrollStep;
     if (top !== gallery.scrollTop) gallery.scrollTo({ top, behavior: reduceMotion.matches ? 'instant' : 'smooth' });
   });
 
   gallery.addEventListener('wheel', event => {
-    if (mobileStack.matches || event.ctrlKey || openingAnimation || drag || activeCategory !== 'All') return;
+    if (mobileStack.matches || event.ctrlKey || openingAnimation || drag) return;
     const raw = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
     if (!raw) return;
@@ -213,7 +281,7 @@
     render();
   }, { passive: false });
   gallery.addEventListener('keydown', event => {
-    if (activeCategory !== 'All' || event.target.closest('.work-filters,input,select,textarea') || event.altKey || event.metaKey || event.ctrlKey) return;
+    if (event.target.closest('input,select,textarea') || event.altKey || event.metaKey || event.ctrlKey) return;
     const direction = { ArrowRight:1, ArrowDown:1, PageDown:1, ArrowLeft:-1, ArrowUp:-1, PageUp:-1 }[event.key];
     if (direction) { event.preventDefault(); step(direction); if (event.target.closest('.work-artwork')) cards[selected].querySelector('.work-artwork').focus({preventScroll:true}); }
     else if (event.key === 'Home') { event.preventDefault(); go(0); }
@@ -221,7 +289,7 @@
     else if (event.key === ' ' && !event.target.closest('button,a')) { event.preventDefault(); step(event.shiftKey ? -1 : 1); }
   });
   gallery.addEventListener('pointerdown', event => {
-    if (mobileStack.matches || openingAnimation || activeCategory !== 'All' || !event.isPrimary || event.button !== 0 || event.target.closest('.work-filters, .work-highlight-link, .work-highlight-toggle')) return;
+    if (mobileStack.matches || openingAnimation || !event.isPrimary || event.button !== 0 || event.target.closest('.work-highlight-link, .work-highlight-toggle')) return;
 
     suppressClick = false;
     drag = { id:event.pointerId, y:event.clientY, start:position, span:Math.max(stage.clientHeight * .18, 80), lastY:event.clientY, time:event.timeStamp, velocity:0, moved:false };
@@ -308,7 +376,7 @@
         return;
       }
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      if (activeCategory !== 'All' || reduceMotion.matches || typeof card.animate !== 'function') return;
+      if (reduceMotion.matches || typeof card.animate !== 'function') return;
       event.preventDefault();
       const stageBounds = stage.getBoundingClientRect();
       const x = document.documentElement.clientWidth / 2 - stageBounds.left - card.offsetLeft;
@@ -340,6 +408,7 @@
     if (mobileStack.matches) gallery.scrollTop = selected * scrollStep;
     render();
   });
+  buildList();
   updateSelection(selected);
   if (mobileStack.matches) gallery.scrollTop = selected * scrollStep;
   paint();
