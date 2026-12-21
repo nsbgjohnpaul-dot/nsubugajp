@@ -21,7 +21,7 @@ body[class] > .site-header .audio-reference-control { width:8px; height:9px; obj
 body[class] > .site-header .audio-reference-wave { width:34px; height:9px; object-fit:contain; }
 body[class] > .site-header .audio-play { width:8px; height:9px; margin-right:4px; background:var(--ink); clip-path:polygon(0 0,100% 50%,0 100%); }
 body[class] > .site-header .audio-indicator [hidden] { display:none; }
-body[class] > .site-header nav { position:absolute; left:16.25vw; top:clamp(1.75rem,2.8645833vw,3.4375rem); display:block; width:max-content; margin:0; font:700 clamp(10px,.6770833vw,13px)/23px var(--font-body); text-transform:uppercase; }
+body[class] > .site-header nav { position:absolute; left:16.25vw; top:clamp(1.75rem,2.8645833vw,3.4375rem); display:block; width:max-content; margin:0; font:700 clamp(10px,.6770833vw,13px)/23px var(--font-body); text-transform:none; }
 body[class] > .site-header .menu-label { display:block; margin:0 0 3px; color:var(--muted); font:600 clamp(11px,.7291667vw,14px)/23px var(--font-body); text-transform:none; }
 body[class] > .site-header nav a { display:block; position:relative; margin:0 0 0 1px; padding:0; height:15px; line-height:23px; transform:none; white-space:nowrap; }
 body[class] > .site-header nav a[aria-current] { padding-left:16px; }
