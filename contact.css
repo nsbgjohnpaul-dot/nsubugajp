@@ -53,12 +53,6 @@ body.page-contact main {
   pointer-events: none;
 }
 
-@font-face {
-  font-family: Allura;
-  src: url("studio-local/Allura-Regular.ttf") format("truetype");
-  font-display: swap;
-}
-
 .contact-letter {
   min-width: 0;
   padding-inline-start: clamp(0px, 1.5625vw, 30px);
@@ -130,9 +124,9 @@ body.page-contact main {
 .contact-signature::placeholder {
   color: #FF4500;
   opacity: 1;
-  font: 400 clamp(19px, 5cqi, 24px)/1 Allura, cursive;
+  font: italic 400 1em/1.3 var(--font-body);
 }
-.contact-subject input::placeholder { font-size: min(4.9cqi, 23px); }
+.contact-subject input::placeholder { font-size: min(4.2cqi, 1em); }
 .contact-message {
   display: block;
   width: 100%;
