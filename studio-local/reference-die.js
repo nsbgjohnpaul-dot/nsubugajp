@@ -7,6 +7,7 @@
  const projectTitle=document.querySelector('.page-work [data-highlight-title]');
  const views=document.querySelector('.work-views');
  const projectList=document.querySelector('.work-list');
+ const caseStudy=document.body.matches('.page-case, .page-portfolio-detail');
  const listActive=()=>projectList&&!projectList.hidden;
  let listProgress=0;
  const home=document.querySelector('.frame-signature--work');
@@ -232,6 +233,7 @@
   unit=Math.max(100*Math.tan(Math.PI/36)/h,2.46/(w*.62));
   // Use the homepage's final scale for every position and page.
   baseScale=small ? .75 : 1;
+  if(caseStudy)baseScale*=1.2;
   if(wheel&&w>800)baseScale=Math.min(w*.065,h*.11)*unit/1.23;
   titleEdge=undefined;
   die.scale.setScalar(baseScale);
@@ -271,16 +273,16 @@
   progress+=(goal-progress)*(innerPage||reduce.matches?damp:1-Math.exp(-8*dt));
   const p=progress;
   mesh.scale.setScalar(projectTitle && !listActive() ? 0.85 : 0.92);
-  const radius=Math.min(1.23*baseScale/unit,small?48:Math.min(80,w*.065));
+  const radius=Math.min(1.23*baseScale/unit,(caseStudy?1.2:1)*(small?48:Math.min(80,w*.065)));
   const inset=radius+10;
-  const top=inset+(small?0:56);
+  const top=inset+(small?0:caseStudy?34:56);
   const grow=1-Math.pow(1-p,2.45);
   if(!dock)die.scale.setScalar(T.MathUtils.lerp(radius*unit/1.23,baseScale,innerPage?0:grow));
   if(listActive()){
    const distance=projectList.scrollHeight-projectList.clientHeight;
    const fraction=distance>0?T.MathUtils.clamp(projectList.scrollTop/distance,0,1):0;
    listProgress+=(fraction-listProgress)*damp;
-   const r=Math.min(1.23*baseScale/unit,h*.082,w*.053);
+   const r=Math.min(1.23*baseScale/unit,h*.0984,w*.0636);
    die.scale.setScalar(r*unit/1.23);
    const x=w>800?w*.08:w-r-6;
    const y=T.MathUtils.lerp(r+(w>800?56:10),h-r-10,listProgress);
