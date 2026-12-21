@@ -53,6 +53,12 @@ body.page-contact main {
   pointer-events: none;
 }
 
+@font-face {
+  font-family: Allura;
+  src: url("studio-local/Allura-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
 .contact-letter {
   min-width: 0;
   padding-inline-start: clamp(0px, 1.5625vw, 30px);
@@ -98,15 +104,14 @@ body.page-contact main {
   border: 0;
   padding: 0 6px;
   border-radius: 3px;
-  background-color: color-mix(in srgb, var(--ink) 10%, var(--card));
+  background-color: transparent;
   color: inherit;
   font: inherit;
 }
 
-.contact-letter input { flex: 1; min-height: 22px; }
+.contact-letter input { flex: 1; min-height: 28px; }
 .contact-letter :is(input, textarea):focus {
-  outline: 1px solid var(--muted);
-  background-color: color-mix(in srgb, var(--ink) 16%, var(--card));
+  outline: 1px solid #FF4500;
 }
 
 .contact-letter .contact-subject input {
@@ -114,18 +119,20 @@ body.page-contact main {
   padding-inline: 0;
 }
 
-.contact-date,
+.contact-date {
+  font-family: var(--font-mono);
+  opacity: 1;
+  color: var(--muted);
+}
+
 .contact-subject input::placeholder,
 .contact-sender input::placeholder,
 .contact-signature::placeholder {
-  font-family: var(--font-mono);
+  color: #FF4500;
   opacity: 1;
+  font: 400 clamp(19px, 5cqi, 24px)/1 Allura, cursive;
 }
-
-.contact-date { color: var(--muted); }
-.contact-subject input::placeholder,
-.contact-sender input::placeholder,
-.contact-signature::placeholder { color: #FF4500; }
+.contact-subject input::placeholder { font-size: min(4.9cqi, 23px); }
 .contact-message {
   display: block;
   width: 100%;
