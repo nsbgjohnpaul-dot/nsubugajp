@@ -1,5 +1,5 @@
 @media (max-width:1023px) {
-  .portfolio-header button, .site-header .home-menu-launch, .menu-page .menu-close {
+  .portfolio-header button, .site-header .home-menu-launch, .home-mobile-menu .home-menu-launch, .menu-page .menu-close {
     position: absolute;
     inset: 12px auto auto 14px;
     translate: none;
@@ -28,11 +28,46 @@
   :is(.portfolio-header button,.home-menu-launch)::before {
     box-shadow: 0 -6px currentColor, 0 6px currentColor;
   }
-  :is(.portfolio-header.open button,.site-header:has(+ .home-mobile-menu:popover-open) .home-menu-launch,.menu-page .menu-close)::before {
+  :is(.portfolio-header.open button,.home-mobile-menu .home-menu-launch,.menu-page .menu-close)::before {
     transform: rotate(45deg);
     box-shadow: none;
   }
-  :is(.portfolio-header.open button,.site-header:has(+ .home-mobile-menu:popover-open) .home-menu-launch,.menu-page .menu-close)::after {
+  :is(.portfolio-header.open button,.home-mobile-menu .home-menu-launch,.menu-page .menu-close)::after {
     transform: rotate(-45deg);
+  }
+  .home-mobile-menu:popover-open, body.menu-page main nav {
+    position: fixed;
+    inset: 0 0 auto;
+    translate: none;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    max-height: 100dvh;
+    overflow: auto;
+    margin: 0;
+    padding: 72px 14px 24px;
+    border: 0;
+    background: white;
+    color: #111;
+    text-align: left;
+    color-scheme: light;
+  }
+  .home-mobile-menu:popover-open, body.menu-page main nav, .portfolio-header.open nav {
+    display: flex;
+    flex-direction: column;
+    font: 400 7.69230769vw/normal Geist, Arial, sans-serif;
+    letter-spacing: -.06em;
+    gap: .6666667em;
+  }
+  .home-mobile-menu:popover-open a, body.menu-page main nav a {
+    color: #111;
+    width: fit-content;
+    margin: 0;
+    text-decoration: none;
+  }
+  .home-mobile-menu:popover-open .home-menu-launch { color: #111; }
+  .menu-page #menu-title { display: none; }
+  @media (min-width:768px) {
+    .home-mobile-menu:popover-open, body.menu-page main nav, .portfolio-header.open nav { font-size:30px; }
   }
 }

@@ -28,5 +28,8 @@ body{font-family:"Geist",Arial,sans-serif}
 .portfolio-header button{display:block}
 .portfolio-header nav{display:none}
 .portfolio-header.open{background:#fff;color:#111;mix-blend-mode:normal;pointer-events:auto}
-.portfolio-header.open nav{display:flex;flex-direction:column;gap:2rem;padding:72px 0 24px;font-size:3rem;letter-spacing:-.18rem;max-height:100dvh;overflow:auto}
+.portfolio-header.open nav{padding:72px 0 24px;max-height:100dvh;overflow:auto}
+.footer-wrapper .footer{height:auto;min-height:var(--footer-height);flex-direction:column;align-items:center;text-align:center;gap:.5rem;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom))}
+.footer-wrapper .footer .column{flex:none}
+.footer-wrapper .footer .content-wrapper{flex-direction:column;align-items:center}
 }

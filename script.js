@@ -6,12 +6,17 @@ if (siteHeader && 'showPopover' in HTMLElement.prototype) {
     menu.className = 'home-mobile-menu';
     menu.id = 'home-mobile-menu';
     menu.setAttribute('popover', 'auto');
-    menu.setAttribute('aria-labelledby', 'home-mobile-menu-title');
-
-    const title = document.createElement('h2');
-    title.id = 'home-mobile-menu-title';
-    title.textContent = 'Menu';
-    menu.append(title);
+    menu.setAttribute('aria-label', 'Main navigation');
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'home-menu-launch';
+    close.setAttribute('aria-label', 'Close menu');
+    close.setAttribute('popovertarget', menu.id);
+    close.setAttribute('popovertargetaction', 'hide');
+    menu.append(close);
+    matchMedia('(max-width:1023px)').addEventListener('change', event => {
+      if (!event.matches && menu.matches(':popover-open')) menu.hidePopover();
+    });
     for (const link of desktopNav.querySelectorAll('a')) {
       menu.append(link.cloneNode(true));
     }
@@ -30,7 +35,7 @@ if (siteHeader && 'showPopover' in HTMLElement.prototype) {
   siteHeader.classList.add('has-mobile-nav');
 }
 
-document.querySelectorAll('.site-header nav a, .home-mobile-menu a, .home-menu nav a, .home-menu-details a, .home-menu-contact').forEach(link => {
+document.querySelectorAll('.site-header nav a, .home-menu nav a, .home-menu-details a, .home-menu-contact').forEach(link => {
   const labelNode = link.lastChild;
   if (labelNode?.nodeType !== Node.TEXT_NODE) return;
   const label = labelNode.textContent.trim();
