@@ -288,7 +288,7 @@
    const r=Math.min(1.23*baseScale/unit,h*.0984,w*.0636);
    die.scale.setScalar(r*unit/1.23);
    const x=w>800?w*.08:w-r-6;
-   const y=T.MathUtils.lerp(r+(w>800?56:10),h-r-10,listProgress);
+   const y=T.MathUtils.lerp(r+(w>800?56:10),h-r-(w>800?10:48),listProgress);
    pos.set((x-w/2)*unit,(h/2-y)*unit,0);
   }else if(wheel&&w>800){
    die.scale.setScalar(baseScale);
@@ -312,6 +312,9 @@
    const x=T.MathUtils.lerp(titleEdge,titleEdge+r*.3,T.MathUtils.smoothstep(p,0,.3));
    const y=T.MathUtils.lerp(startY,endY,fall);
    pos.set((T.MathUtils.lerp(x,endX,fall*fall)-w/2)*unit,(h/2-y)*unit,0);
+  }else if(wheel&&document.body.dataset.view==='wheel'){
+   const rect=wheel.getBoundingClientRect();
+   pos.set(w/2*unit,(h/2-rect.top-rect.height/2)*unit,0);
   }else if(wheel){
    pos.set((w/2-inset)*unit,(h/2-inset)*unit,0);
   }else if(dock){

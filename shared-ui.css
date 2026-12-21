@@ -68,7 +68,6 @@ body.page-work .work-main { margin-bottom:10svh; }
   body[class] > .site-header .menu-label { margin:0 4px 0 0; font-size:11px; }
   body[class] > .site-header nav a { display:inline-block; height:auto; margin:0; line-height:23px; }
   body[class] > .site-header nav a[aria-current] { padding-left:12px; }
-  body:is(.page-idea, .page-work) > footer .footer-email { inset-inline:auto var(--mobile-location-inset); }
   body[class] > .site-header .header-inquiry { display:none; }
   body[class]:not(.page-case) > footer { left:var(--gutter); }
   html:has(> body.page-about), html:has(> body.page-idea) { height:auto; overflow:auto; }
@@ -81,8 +80,22 @@ body[class] > .skip { position:absolute; top:0; left:0; z-index:30; }
   body.page-about .about-main .approach-link { position:fixed; z-index:6; inset:auto auto var(--footer-baseline) var(--gutter); margin:0; }
 }
 body.page-work:not(.page-case) > footer { left:auto; right:var(--page-right-inset); }
+.footer-instagram { display:none; }
 @media (max-width:800px) {
-  body.page-work > footer .footer-email { inset-inline:var(--gutter) auto; }
+  body:is(.page-idea, .page-work) > footer .footer-email {
+    inset-inline:auto var(--gutter);
+    text-align:right;
+  }
+  .footer-instagram {
+    position:fixed;
+    left:var(--gutter);
+    bottom:calc(var(--footer-baseline) - 14px);
+    display:flex;
+    align-items:center;
+    width:40px;
+    height:40px;
+    color:var(--ink);
+  }
 }
 /* Match footer signatures to the header email. */
 body[class]:not(.page-case) > footer .frame-signature,
