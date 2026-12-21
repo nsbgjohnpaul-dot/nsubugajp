@@ -25,6 +25,9 @@ body{font-family:"Geist",Arial,sans-serif}
 .portfolio-header .mobile-home + a{grid-column:9/span 2}
 .portfolio-header a:hover{text-decoration:underline;text-underline-offset:.2em}
 .portfolio-header button{display:none;pointer-events:auto}
+@media(min-width:1024px){
+  .portfolio-header nav a{font-weight:700;letter-spacing:normal;line-height:1.4}
+}
 @media(max-width:1023px){
 .portfolio-header{padding:0 14px;mix-blend-mode:normal}
 .portfolio-header button{display:block}
