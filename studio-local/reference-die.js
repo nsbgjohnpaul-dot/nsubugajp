@@ -4,6 +4,8 @@
  const innerPage=canvas.hasAttribute('data-inner-die');
  const dock=document.querySelector('[data-die-dock]');
  const wheel=document.querySelector('.idea-project');
+ const caption=document.querySelector('.idea-caption');
+ let lastArtwork,turnStart=-Infinity,turnProgress=0;
  const projectTitle=document.querySelector('.page-work [data-highlight-title]');
  const views=document.querySelector('.work-views');
  const projectList=document.querySelector('.work-list');
@@ -251,6 +253,7 @@
   if(length>0)die.rotateOnWorldAxis(axis.set(-y,x,0).normalize(),length/(1.2*die.scale.x));
  }
  document.addEventListener('pointerdown',e=>{
+  if(wheel&&w<=800)return;
   if(e.button!==0||e.target.closest('a,button'))return;
   const rect=canvas.getBoundingClientRect();
   ray.setFromCamera({x:2*(e.clientX-rect.left)/size-1,y:1-2*(e.clientY-rect.top)/size},camera);
@@ -325,7 +328,27 @@
    const x=small?w-inset:inset;
    pos.set((x-w/2)*unit,(h/2-top)*(1-2*p)*unit,0);
   }
-  if(!reduce.matches){
+  if(wheel&&w<=800){
+   const active=document.body.dataset.view==='wheel'
+    ?wheel.querySelector('[data-centered]'):caption;
+   const id=active?.dataset.artwork;
+   if(id&&id!==lastArtwork){
+    if(lastArtwork&&!reduce.matches){
+     turnStart=now;
+     turnProgress=0;
+    }
+    lastArtwork=id;
+   }
+   if(reduce.matches)turnStart=-Infinity;
+   if(turnStart!==-Infinity){
+    const next=T.MathUtils.smoothstep(now-turnStart,0,480);
+    die.rotation.x+=(next-turnProgress)*Math.PI*.5;
+    die.rotation.z+=(next-turnProgress)*Math.PI*.2;
+    turnProgress=next;
+    if(next===1)turnStart=-Infinity;
+   }
+   inertia.set(0,0);
+  }else if(!reduce.matches){
    const pageShift=innerPage&&!dock?0:(scroll-prev)*unit;
    if(!wheel)roll(pos.x-die.position.x,pos.y-die.position.y-pageShift);
    roll(inertia.x,inertia.y);inertia.multiplyScalar(Math.exp(-3*dt));
