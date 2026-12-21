@@ -18,7 +18,7 @@
     top: 50%;
     width: 16px;
     height: 16px;
-    transform: translateY(-50%) rotate(-135deg);
+    transform: translateY(calc(-50% - 6px)) rotate(-165deg);
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3.4 4.1 13.6.7Q15.9 0 15.2 2.4L11.9 12.7Q11.2 15.1 9.9 13.5L8 9.1Q7.7 8.3 6.9 8L2.9 6.4Q1.2 5 3.4 4.1ZM.7 8.8 5.1 10.6Q5.6 10.8 5.8 11.4L7.3 15.3' fill='none' stroke='%23c3651d' stroke-width='1.15' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center no-repeat;
   }
   footer > a[href="index.html"]::after {
