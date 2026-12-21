@@ -9,7 +9,7 @@
   const artworks = document.querySelector('.idea-artworks').content;
   const axes = ['X', 'Y', 'Z'];
   const signs = [-1, 1];
-  const bevel = .05;
+  const bevel = .06;
   const halfSide = .5;
   const inset = halfSide - bevel;
   const bevelWidth = bevel * Math.SQRT2;
@@ -53,6 +53,19 @@
     const beveled = width < inset * 2 || height < inset * 2;
     face.style.setProperty('--shade', .07 + Math.max(0, -light) * .14);
     face.style.setProperty('--highlight', Math.max(0, light) * (beveled ? .22 : .07));
+    if (beveled && !triangular) {
+      // Sample a quarter-round profile from one artwork face to the next.
+      const stops = [-1, -.5, 0, .5, 1].map(t => {
+        const angle = t * Math.PI / 4;
+        const intensity = light * Math.cos(angle) + dot(down, lightDirection) * Math.sin(angle);
+        const gloss = .07 + .12 * (1 - t * t);
+        return { shine: Math.max(0, intensity) * gloss, shade: .07 + Math.max(0, -intensity) * .14 };
+      });
+      const gradient = (rgb, key) =>
+        `linear-gradient(${stops.map(stop => `rgb(${rgb} / ${stop[key]})`).join(', ')})`;
+      face.style.setProperty('--cube-lighting',
+        gradient('255 255 255', 'shine') + ', ' + gradient('0 0 0', 'shade'));
+    }
     face.style.transform = `translate3d(calc(-50% + var(--piece) * ${x}), calc(-50% + var(--piece) * ${y}), calc(var(--piece) * ${z})) ${orientation} scale(1.004)`;
     geometry.append(face);
     const topLeft = add(center, add(scale(right, -width / 2), scale(down, -height / 2)));
